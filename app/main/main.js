@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, Menu, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, screen, net } = require('electron');
 const path = require('path');
 const settings = require('./settings');
 const updater = require('./updater');
@@ -21,6 +21,31 @@ handle('app:info', () => {
   };
 });
 handle('app:openExternal', (u) => { if (/^https:\/\//i.test(String(u))) { shell.openExternal(String(u)); return true; } return false; });
+// بحث الأغاني (معاينات 30 ثانية من Deezer ثم iTunes) وتحميل المقطع للمحرر
+const nfetch = (u, o) => (typeof net.fetch === 'function' ? net.fetch(u, o) : fetch(u, o));
+const jget = async (u) => { const r = await nfetch(u, { headers: { 'User-Agent': 'AbsiFansHub' } }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); };
+handle('songs:search', async (q) => {
+  q = String(q || '').trim().slice(0, 120); if (!q) return [];
+  let out = [];
+  try {
+    const j = await jget('https://api.deezer.com/search?limit=30&q=' + encodeURIComponent(q));
+    out = (j.data || []).filter(t => t.preview).map(t => ({ id: 'dz' + t.id, title: t.title_short || t.title, artist: (t.artist || {}).name || '', cover: (t.album || {}).cover_small || '', preview: t.preview, dur: 30 }));
+  } catch (e) {}
+  if (!out.length) {
+    try {
+      const j = await jget('https://itunes.apple.com/search?media=music&entity=song&limit=30&term=' + encodeURIComponent(q));
+      out = (j.results || []).filter(t => t.previewUrl).map(t => ({ id: 'it' + t.trackId, title: t.trackName, artist: t.artistName || '', cover: t.artworkUrl60 || '', preview: t.previewUrl, dur: 30 }));
+    } catch (e) {}
+  }
+  return out;
+});
+handle('songs:fetch', async (url) => {
+  const u = new URL(String(url));
+  if (u.protocol !== 'https:' || !/(^|\.)(dzcdn\.net|deezer\.com|mzstatic\.com|apple\.com)$/i.test(u.hostname)) throw new Error('blocked');
+  const r = await nfetch(u.href); if (!r.ok) throw new Error('http ' + r.status);
+  const bytes = Buffer.from(await r.arrayBuffer()); if (bytes.length > 15e6) throw new Error('big');
+  return { bytes, type: r.headers.get('content-type') || 'audio/mpeg' };
+});
 ipcMain.handle('app:setSettings', (_e, p) => { const s = settings.setUser(p); if (p && 'zoom' in p) fitZoom(mainWin); return s; });
 ipcMain.handle('app:resetSettings', () => { const s = settings.resetUser(); fitZoom(mainWin); return s; });
 

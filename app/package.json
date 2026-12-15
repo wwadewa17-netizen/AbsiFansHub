@@ -4,22 +4,20 @@
   "description": "Absi Fans Hub - Video editor & community",
   "main": "main/main.js",
   "author": "Absi Fans",
-  "version": "1.2",
+  "version": "1.3",
   "releaseDate": "2026-12-15",
   "notes": {
     "ar": [
-      "الإصدار 1.2",
-      "حركة الكاميرا للمقاطع: زوم (تقريب/ابتعاد بحركة سريعة أو بطيئة) واهتزاز يتلاشى مع تمويه حركة",
-      "ظهور من الأسود واختفاء إلى الأسود لكل مقطع",
-      "شاشة مقسومة: فيديو الكام في الشريط العلوي والمقطع الرئيسي تحته (تصميم 9:16)",
-      "قوالب جاهزة بنقرة واحدة مأخوذة من تحليل مقطع مرجعي"
+      "الإصدار 1.3",
+      "حذف نظام اهتزاز الكاميرا ونظام الشاشة المقسومة (مقطعين فوق بعض) نهائيًا",
+      "تبويب جديد «أغاني» بجانب الفلاتر: بحث عن أغنية (معاينة 30 ثانية)، وأزرار بحث في يوتيوب وسبوتيفاي",
+      "إيفكتات وأصوات جاهزة (ووش، ضربات، انفجار، تصفيق، مطر…) تنضاف للمسار بنقرة"
     ],
     "en": [
-      "Version 1.2",
-      "Camera motion for clips: zoom in/out (fast or slow easing) and a fading shake with motion blur",
-      "Fade from / to black per clip",
-      "Split screen: cam video in the top band with the main clip below (9:16 layout)",
-      "One-click presets taken from the analysis of a reference clip"
+      "Version 1.3",
+      "Removed the camera shake system and the split-screen (two clips stacked) system",
+      "New \"Songs\" tab next to Filters: song search (30s previews) plus YouTube / Spotify search buttons",
+      "Built-in sound effects and sounds (whoosh, hits, explosion, applause, rain…) added to the timeline in one click"
     ]
   }
 }

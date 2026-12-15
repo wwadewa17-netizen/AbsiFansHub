@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('absiApp', {
   info: () => ipcRenderer.invoke('app:info'),
   setSettings: (patch) => ipcRenderer.invoke('app:setSettings', patch),
   resetSettings: () => ipcRenderer.invoke('app:resetSettings'),
+  songsSearch: (q) => ipcRenderer.invoke('songs:search', q),
+  songsFetch: (u) => ipcRenderer.invoke('songs:fetch', u),
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   runUpdate: () => ipcRenderer.invoke('update:run'),

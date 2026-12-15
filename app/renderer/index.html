@@ -331,6 +331,11 @@ input[type=range]{direction:ltr}.volrow{direction:ltr}#resinfo{direction:ltr;uni
 .about img{height:92px;image-rendering:pixelated;filter:drop-shadow(0 8px 22px #ff2a4766)}.about h2{font-size:26px;font-weight:900}.about h2 span{color:var(--r)}.about p{color:var(--mu);font-size:13px}
 .vi{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:13px;padding:8px 0}.vi span{color:var(--mu);font-weight:700}.vi b{direction:ltr;text-align:right;font:700 12.5px Consolas,monospace}
 .links{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.sg-bar{height:40px}.sg-bar .btn{height:28px;padding:0 12px}
+.sg-ext{display:flex;gap:8px}.sg-ext .btn{flex:1;justify-content:center}
+.sg-sec{font-size:12px;color:var(--mu);font-weight:800;margin-top:2px}
+.ar .ai{overflow:hidden}.ar .ai img{width:100%;height:100%;object-fit:cover}.ar.sg{cursor:default}
+.sg-st{text-align:center;color:var(--mu);padding:22px 8px;font-size:13px;line-height:1.8}
 </style></head><body>
 <div id="app">
 <header id="top">
@@ -364,6 +369,7 @@ input[type=range]{direction:ltr}.volrow{direction:ltr}#resinfo{direction:ltr;uni
       <button data-tab="audio" data-s="pop"><i data-i="audio"></i>الصوت</button>
       <button data-tab="text" data-s="pop"><i data-i="type"></i>النص</button>
       <button data-tab="filters" data-s="pop"><i data-i="wand"></i>الفلاتر</button>
+      <button data-tab="songs" data-s="pop"><i data-i="music"></i>أغاني</button>
     </div>
     <div class="lpc" id="lpc"></div>
   </aside>
@@ -671,38 +677,28 @@ if(o.lp=='pulse')r.s*=1+.05*Math.sin(T*6);if(o.lp=='float')r.y+=Math.sin(T*2.5)*
 
 /* ----- main track clip (video / image) rendered into frame buffer ----- */
 const fstr=(c,H)=>{const a=[];if(c.flt)a.push(c.flt);if(c.br!=100)a.push(`brightness(${c.br}%)`);if(c.co!=100)a.push(`contrast(${c.co}%)`);if(c.sa!=100)a.push(`saturate(${c.sa}%)`);if(c.bl>0)a.push(`blur(${(c.bl*H/720).toFixed(2)}px)`);return a.join(' ')||'none'};
-/* easing + deterministic per-frame noise (same shake in preview and export) */
+/* easing */
 const ez=(k,p)=>k=='in'?p*p*p:k=='io'?(p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2):k=='lin'?p:1-Math.pow(1-p,4);
-const hn=n=>{n=Math.imul(n^0x9e3779b9,0x85ebca6b);n^=n>>>13;n=Math.imul(n,0xc2b2ae35);n^=n>>>16;return(n>>>0)/2147483647.5-1};
-function shk(c,n,W,k){const a=c.sk/100*.075*W*k,sd=(c.id||0)*977;return[a*(.7*hn(n*3+sd)+.3*hn(n*3-3+sd)),a*(.7*hn(n*3+1+sd)+.3*hn(n*3-2+sd))]}
-/* camera motion of a clip: zoom push/pull + random shake (+ ghost frame for motion blur) */
-function fxOf(c,T,W){const zm=c.zm&&c.zm!='none',sk=c.sk>0;if(!zm&&!sk)return null;const ti=T-c.t0,p=clamp(ti/Math.max(c.L,.01),0,1);let s=1,dx=0,dy=0,pdx=0,pdy=0,gh=false;
-if(zm){const a=(c.za==null?40:c.za)/100,e=ez(c.ze,p);s=c.zm=='in'?1+a*e:1+a*(1-e)}
-if(sk){const k=c.skd>0?Math.pow(Math.max(0,1-ti/c.skd),1.4):1,n=Math.floor(T*30);[dx,dy]=shk(c,n,W,k);[pdx,pdy]=shk(c,n-1,W,k);s*=1+1.6*.075*c.sk/100*k;gh=!!c.skb&&k>.02}
-return{s,dx,dy,pdx,pdy,gh}}
-function blitFX(c,T,W,H){const f=fxOf(c,T,W);if(!f){x.drawImage(FB,0,0);return}
-const one=(dx,dy,a)=>{x.save();x.globalAlpha=a;x.translate(W/2+dx,H/2+dy);x.scale(f.s,f.s);x.translate(-W/2,-H/2);x.drawImage(FB,0,0);x.restore()};
-one(f.dx,f.dy,1);if(f.gh)one(f.pdx,f.pdy,.4)}
+/* camera motion of a clip: zoom push/pull */
+function fxOf(c,T){if(!(c.zm&&c.zm!='none'))return null;const p=clamp((T-c.t0)/Math.max(c.L,.01),0,1),a=(c.za==null?40:c.za)/100,e=ez(c.ze,p);return{s:c.zm=='in'?1+a*e:1+a*(1-e)}}
+function blitFX(c,T,W,H){const f=fxOf(c,T);if(!f){x.drawImage(FB,0,0);return}
+x.save();x.translate(W/2,H/2);x.scale(f.s,f.s);x.translate(-W/2,-H/2);x.drawImage(FB,0,0);x.restore()}
 
 function renderClip(c,T){const m=media(c.m);if(!m)return false;const Wf=pv.width,Hf=pv.height;let src,sw,sh;
 if(c.kind=='v'){const el=vidEl(m);if(!(el.readyState>=2&&el.videoWidth))return false;src=el;sw=el.videoWidth;sh=el.videoHeight}
 else{if(!m.img||!m.img.naturalWidth)return false;src=m.img;sw=m.img.naturalWidth;sh=m.img.naturalHeight}
-/* split screen: a second video fills the top band, the main clip fills the rest */
-const tm=c.tm?media(c.tm):null,ty=tm&&tm.kind=='video'?Math.round(Hf*clamp(c.th||29,5,70)/100):0,W=Wf,H=Hf-ty,oy=ty;
+const W=Wf,H=Hf,oy=0;
 fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;fx.filter='none';fx.fillStyle=S.pj.bg;fx.fillRect(0,0,Wf,Hf);
 const kfit=c.fit=='fill'?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh);
-fx.save();if(ty){fx.beginPath();fx.rect(0,oy,W,H);fx.clip()}
+fx.save();
 if(c.fit!='fill'&&c.bgb&&Math.abs(W/H-sw/sh)>.02){const tw=72,th=Math.max(8,Math.round(72*H/W)),k=Math.max(tw/sw,th/sh);TN.width=tw;TN.height=th;tx.drawImage(src,(tw-sw*k)/2,(th-sh*k)/2,sw*k,sh*k);
 fx.imageSmoothingEnabled=true;fx.imageSmoothingQuality='high';fx.drawImage(TN,0,oy,W,H);fx.fillStyle='rgba(0,0,0,.4)';fx.fillRect(0,oy,W,H)}
 let kb=1;if(c.kind=='i'&&c.kb&&c.kb!='none'){const p=clamp((T-c.t0)/Math.max(c.L,.01),0,1);kb=c.kb=='in'?1+.18*p:1.18-.18*p}
 const sc=kfit*c.zoom/100*kb;fx.save();fx.translate(W/2+c.px/100*W,oy+H/2+c.py/100*H);fx.rotate(c.rot*Math.PI/180);fx.scale(sc,sc);fx.globalAlpha=c.op/100;fx.filter=fstr(c,Hf);
 fx.drawImage(src,-sw/2,-sh/2,sw,sh);fx.restore();fx.filter='none';fx.restore();
-/* fade from / to black (main part only) */
+/* fade from / to black */
 const ti=T-c.t0;let dk=0;if(c.dki>0&&ti<c.dki)dk=1-ti/c.dki;if(c.dko>0&&c.L-ti<c.dko)dk=Math.max(dk,1-(c.L-ti)/c.dko);
 if(dk>0){fx.fillStyle=`rgba(0,0,0,${clamp(dk,0,1)})`;fx.fillRect(0,oy,W,H)}
-if(ty){const el=vidEl(tm);fx.save();fx.beginPath();fx.rect(0,0,W,ty);fx.clip();
-if(el.readyState>=2&&el.videoWidth){const k=Math.max(W/el.videoWidth,ty/el.videoHeight)*(c.tz||100)/100;fx.translate(W/2+(c.tx||0)/100*W,ty/2);fx.scale(k,k);fx.drawImage(el,-el.videoWidth/2,-el.videoHeight/2)}
-else{fx.fillStyle='#000';fx.fillRect(0,0,W,ty)}fx.restore()}
 return true}
 
 /* ----- text ----- */
@@ -861,7 +857,7 @@ const trk=e.target.closest('.trk'),key=trk?trk.dataset.tk:null,t=Math.max(0,lane
 if(DRAGM){const id=DRAGM;DRAGM=null;dropMedia(id,key,t)}else importFiles(files,{add:true,key,t})});
 
 /* ----- adding media to the timeline ----- */
-const mkClip=(m,ov)=>({id:uid++,m:m.id,kind:m.kind=='image'?'i':'v',t0:0,s:0,e:m.kind=='image'?S.pj.imgDur:m.d,sp:1,fit:'fit',bgb:true,zoom:100,px:0,py:0,rot:0,op:100,flt:'',br:100,co:100,sa:100,bl:0,kb:'none',zm:'none',za:40,ze:'out',sk:0,skd:0,skb:false,dki:0,dko:0,tm:0,th:29,ts:0,tz:100,tx:0,...ov});
+const mkClip=(m,ov)=>({id:uid++,m:m.id,kind:m.kind=='image'?'i':'v',t0:0,s:0,e:m.kind=='image'?S.pj.imgDur:m.d,sp:1,fit:'fit',bgb:true,zoom:100,px:0,py:0,rot:0,op:100,flt:'',br:100,co:100,sa:100,bl:0,kb:'none',zm:'none',za:40,ze:'out',dki:0,dko:0,...ov});
 const mkAud=(m,t0,ov)=>({id:uid++,m:m.id,t0,s:0,e:m.d,sp:1,vol:1,fi:0,fo:0,mute:false,lk:0,...ov});
 const mkOver=(m,t0)=>({id:uid++,m:m.id,t0,L:5,x:50,y:50,sc:40,rot:0,op:100,rad:0,bw:0,bc:'#ffffff',sh:0,ai:'pop',ao:'fade',an:.5,lp:'none'});
 function addMain(m,idx,withAudio=true){const first=!S.clips.length,c=mkClip(m);idx=idx==null?S.clips.length:idx;S.clips.splice(idx,0,c);
@@ -919,11 +915,81 @@ else if(S.tab=='audio'){const au=S.media.filter(m=>m.kind=='audio');
 h=`<button class="btn lg" id="impa">${I('upload')}استيراد ملف صوت</button><div class="note">${I('info')}<span>صوت أي فيديو تضيفه يظهر تلقائياً في مسار «صوت» منفصلاً عن المقطع، وتقدر ترفعه وتخفضه أو تكتمه أو تحذفه.</span></div>
 ${au.length?au.map(m=>`<div class="ar" draggable="true" data-id="${m.id}"><div class="ai">${I('music')}</div><div class="am"><b>${esc(m.name)}</b><small>${fmt(m.d).slice(0,-2)}</small></div><button data-act="prev" title="استماع">${I(PAid==m.id?'pause':'play')}</button><button data-act="add" title="إضافة عند المؤشر">${I('plus')}</button><button data-act="del" title="حذف">${I('trash')}</button></div>`).join(''):`<div class="empty">لا توجد ملفات صوتية مستوردة</div>`}`}
 else if(S.tab=='text'){h=`<button class="btn lg" id="addT">${I('plus')}إضافة نص جديد</button><div class="sech"><h4>قوالب جاهزة (نصوص كبيرة)</h4></div><div class="tpl">${Object.keys(PRE).map(n=>`<div class="tp2" data-tpl="${n}"><span style="${tplCSS(n)}">${isAr(PRE[n].font||'Cairo')?'عبسي':'ABSI'}</span><small>${n}</small></div>`).join('')}</div>`}
+else if(S.tab=='songs'){h=songsHTML()}
 else{const sm=(S.media.find(m=>m.thumb)||{}).thumb;const bgi=sm?`url(${sm})`:'linear-gradient(135deg,#ff9a5a,#c43b8b 55%,#3b5bd9)';
 const cl=gs(),on=cl&&S.sel.k=='c'?cl.flt:null;
 h=`<div class="note">${I('info')}<span>اختر مقطعاً ثم اضغط الفلتر. بدون تحديد يُطبَّق على كل المقاطع.</span></div><div class="flt">${FILTERS.map((f,i)=>`<div class="fc ${on===f[0]?'on':''}" data-f="${i}"><div class="fi2"><i style="background-image:${bgi};filter:${f[0]||'none'}"></i></div>${f[1]}</div>`).join('')}</div>`}
 c.innerHTML=h;c.scrollTop=st}
-$('lt').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;renderLP()});
+
+/* ---------- أغاني / إيفكتات / أصوات ---------- */
+const SG={cat:'songs',q:'',res:[],busy:false,err:'',pi:'',A:null};
+function sgStop(){if(SG.A){SG.A.pause();SG.A=null}SG.pi=''}
+function sgPlay(key,url){if(SG.pi==key){sgStop();return false}sgStop();SG.pi=key;SG.A=new Audio(url);SG.A.onended=()=>{SG.pi='';SG.A=null;if(S.tab=='songs')sgRefresh()};SG.A.play().catch(()=>{});return true}
+const sgRefresh=()=>{if(SG.cat=='songs')sgRes();else renderLP()};
+const sgRes=()=>{const e=$('sgres');if(e)e.innerHTML=songResHTML()};
+function songResHTML(){if(SG.busy)return`<div class="sg-st">جاري البحث…</div>`;if(SG.err)return`<div class="sg-st">${esc(SG.err)}</div>`;
+if(!SG.res.length)return`<div class="sg-st">اكتب اسم أغنية أو فنان واضغط بحث.<br>كل أغنية تظهر كمقطع 30 ثانية جاهز للإضافة.</div>`;
+return SG.res.map((r,i)=>`<div class="ar sg"><div class="ai">${r.cover?`<img src="${esc(r.cover)}" alt="" draggable="false">`:I('music')}</div><div class="am"><b>${esc(r.title)}</b><small>${esc(r.artist)} • ${r.dur}s</small></div><button data-sg="prev" data-i="${i}" title="استماع">${I(SG.pi=='s'+i?'pause':'play')}</button><button data-sg="add" data-i="${i}" title="إضافة إلى الخط الزمني">${I('plus')}</button></div>`).join('')}
+function songsHTML(){const ch=[['songs','أغاني'],['fx','إيفكتات'],['snd','أصوات']].map(a=>`<span class="chip ${SG.cat==a[0]?'on':''}" data-sgc="${a[0]}">${a[1]}</span>`).join('');let b;
+if(SG.cat=='songs')b=`<div class="sk-bar sg-bar">${I('search')}<input id="sgq" placeholder="ابحث عن أغنية أو فنان…" value="${esc(SG.q)}" spellcheck="false"><button class="btn sm" id="sgGo">بحث</button></div>
+<div class="sg-ext"><button class="btn g sm" data-sgx="yt">${I('search')}يوتيوب</button><button class="btn g sm" data-sgx="sp">${I('search')}سبوتيفاي</button></div>
+<div id="sgres" style="display:flex;flex-direction:column;gap:8px">${songResHTML()}</div>`;
+else{const L=SFX_LIST.filter(d=>d.c==SG.cat);b=`<div class="note">${I('info')}<span>${SG.cat=='fx'?'إيفكتات جاهزة (ووش، ضربات، انفجار…).':'أصوات جاهزة (تنبيهات، تصفيق، مطر…).'} اضغط <b>+</b> لإضافتها عند المؤشر في مسار الصوت.</span></div>`+L.map(d=>`<div class="ar sg"><div class="ai">${I('audio')}</div><div class="am"><b style="direction:rtl;text-align:right">${d.n}</b><small>${d.d}s</small></div><button data-sgf="prev" data-k="${d.id}" title="استماع">${I(SG.pi=='f'+d.id?'pause':'play')}</button><button data-sgf="add" data-k="${d.id}" title="إضافة إلى الخط الزمني">${I('plus')}</button></div>`).join('')}
+return`<div class="chips">${ch}</div>${b}`}
+async function sgSearch(){const q=SG.q.trim();if(!q)return;sgStop();SG.busy=true;SG.err='';SG.res=[];sgRes();
+try{if(!AP||!AP.songsSearch)throw 0;SG.res=await AP.songsSearch(q)||[];if(!SG.res.length)SG.err='ما لقيت نتائج، جرّب كلمات ثانية'}catch(e){SG.err='تعذّر البحث. تأكد من اتصال الإنترنت وحاول مرة ثانية'}
+SG.busy=false;sgRes()}
+function sgExt(w){const q=encodeURIComponent((SG.q||'').trim()),u=w=='yt'?'https://www.youtube.com/results?search_query='+q:'https://open.spotify.com/search/'+q;if(AP&&AP.openExternal)AP.openExternal(u);else window.open(u)}
+async function sgAddSong(i){const r=SG.res[i];if(!r||!AP||!AP.songsFetch)return;toast('جاري تحميل المقطع…');
+try{const d=await AP.songsFetch(r.preview),f=new File([d.bytes],(r.artist+' - '+r.title).replace(/[\\/:*?"<>|]+/g,'').trim()+(/mp4|m4a|aac/.test(d.type)?'.m4a':'.mp3'),{type:d.type||'audio/mpeg'}),a=await importFiles([f]);if(a[0])addTL(a[0].id,'add')}catch(e){toast('تعذّر تحميل الأغنية','er')}}
+/* إيفكتات وأصوات تتولّد داخل البرنامج (بدون ملفات خارجية) */
+const SFXR=44100,SFXC={},SFXM={};
+function sfxKit(oc){const nb=()=>{const b=oc.createBuffer(1,oc.length,SFXR),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const q=oc.createBufferSource();q.buffer=b;return q};
+const g=(t0,a,pk,t1)=>{const x=oc.createGain();x.gain.setValueAtTime(.0001,t0);x.gain.exponentialRampToValueAtTime(pk,t0+a);x.gain.exponentialRampToValueAtTime(.0001,t1);x.connect(oc.destination);return x};
+const o=(ty,f0,f1,t0,t1,pk,a=.005)=>{const q=oc.createOscillator();q.type=ty;q.frequency.setValueAtTime(f0,t0);if(f1!=f0)q.frequency.exponentialRampToValueAtTime(f1,t1);q.connect(g(t0,a,pk,t1));q.start(t0);q.stop(t1+.05)};
+const n=(t0,t1,pk,ft,f0,f1,Q=1,a=.005)=>{const q=nb(),f=oc.createBiquadFilter();f.type=ft;f.Q.value=Q;f.frequency.setValueAtTime(f0,t0);if(f1!=f0)f.frequency.exponentialRampToValueAtTime(f1,t1);q.connect(f);f.connect(g(t0,a,pk,t1));q.start(t0);q.stop(t1+.05)};return{o,n}}
+const SFX_LIST=[
+{id:'whoosh',c:'fx',n:'ووش',d:1.2,f:K=>K.n(0,1.2,.8,'bandpass',300,3000,1.2,.5)},
+{id:'swoosh',c:'fx',n:'سويش سريع',d:.6,f:K=>K.n(0,.6,.8,'bandpass',4000,400,1.5,.15)},
+{id:'boom',c:'fx',n:'بووم',d:2,f:K=>{K.o('sine',120,35,0,1.6,1,.003);K.n(0,.5,.6,'lowpass',2000,80,.7,.002)}},
+{id:'hit',c:'fx',n:'ضربة',d:.5,f:K=>{K.o('sine',200,50,0,.3,1,.002);K.n(0,.15,.7,'lowpass',5000,500,1,.001)}},
+{id:'cine',c:'fx',n:'ضربة سينمائية',d:3,f:K=>{K.o('sine',70,30,0,2.5,1,.003);K.o('sawtooth',55,40,0,2,.25,.003);K.n(0,1,.5,'lowpass',1500,100,.7,.002)}},
+{id:'riser',c:'fx',n:'صعود (رايزر)',d:3,f:K=>{K.n(0,3,.7,'bandpass',200,6000,2,2.6);K.o('sawtooth',100,1200,0,3,.15,2.6)}},
+{id:'drop',c:'fx',n:'هبوط',d:1.5,f:K=>K.o('sine',800,40,0,1.4,.9,.01)},
+{id:'glitch',c:'fx',n:'غلتش',d:.6,f:K=>{for(let i=0;i<8;i++)K.o('square',200+((i*733)%1800),150+((i*421)%1500),i*.07,i*.07+.05,.2,.002)}},
+{id:'laser',c:'fx',n:'ليزر',d:.5,f:K=>K.o('sawtooth',2500,150,0,.4,.4,.002)},
+{id:'expl',c:'fx',n:'انفجار',d:3,f:K=>{K.n(0,3,.7,'lowpass',3000,60,.7,.005);K.o('sine',90,25,0,2,.7,.003)}},
+{id:'rew',c:'fx',n:'ترجيع للخلف',d:1,f:K=>{K.o('sawtooth',2000,100,0,.9,.2,.01);K.n(0,.9,.4,'bandpass',3000,300,1,.02)}},
+{id:'spark',c:'fx',n:'لمعان',d:1.2,f:K=>{for(let i=0;i<10;i++)K.o('sine',1200*(1+i*.23),1200*(1+i*.23),i*.08,i*.08+.25,.2,.003)}},
+{id:'ding',c:'snd',n:'دينغ',d:1.5,f:K=>{K.o('sine',1318,1318,0,1.4,.6,.003);K.o('sine',2637,2637,0,.8,.2,.003)}},
+{id:'notif',c:'snd',n:'إشعار',d:.8,f:K=>{K.o('sine',880,880,0,.35,.5,.003);K.o('sine',1320,1320,.15,.7,.5,.003)}},
+{id:'coin',c:'snd',n:'عملة',d:.6,f:K=>{K.o('square',988,988,0,.08,.2,.002);K.o('square',1319,1319,.08,.6,.2,.002)}},
+{id:'err',c:'snd',n:'خطأ',d:.6,f:K=>{K.o('square',150,150,0,.25,.3,.003);K.o('square',150,150,.3,.55,.3,.003)}},
+{id:'click',c:'snd',n:'نقرة',d:.12,f:K=>{K.n(0,.03,.8,'highpass',3000,3000,1,.001);K.o('square',1500,500,0,.03,.3,.001)}},
+{id:'shut',c:'snd',n:'كاميرا تصوير',d:.4,f:K=>{K.n(0,.05,.9,'highpass',2000,2000,1,.001);K.n(.12,.2,.8,'bandpass',3000,3000,1,.001)}},
+{id:'knock',c:'snd',n:'طرق على الباب',d:1,f:K=>{for(let i=0;i<3;i++){K.o('sine',180,80,i*.25,i*.25+.15,.9,.002);K.n(i*.25,i*.25+.06,.5,'lowpass',1200,300,1,.001)}}},
+{id:'beat',c:'snd',n:'نبض القلب',d:3,f:K=>{for(let i=0;i<3;i++){K.o('sine',60,40,i,i+.2,1,.01);K.o('sine',55,35,i+.3,i+.5,.8,.01)}}},
+{id:'siren',c:'snd',n:'سارينة',d:3,f:K=>{for(let i=0;i<3;i++){K.o('square',700,1000,i,i+.5,.2,.01);K.o('square',1000,700,i+.5,i+1,.2,.01)}}},
+{id:'clap',c:'snd',n:'تصفيق',d:4,f:K=>{K.n(0,4,.3,'bandpass',2500,2500,.5,.3);for(let i=0;i<70;i++){const t=Math.random()*3.7;K.n(t,t+.05,.2,'bandpass',1500+Math.random()*2500,1500+Math.random()*2500,1,.002)}}},
+{id:'rain',c:'snd',n:'مطر',d:6,f:K=>{K.n(0,6,.5,'highpass',1500,1500,.5,.5);K.n(0,6,.25,'lowpass',500,500,.5,.5)}},
+{id:'wind',c:'snd',n:'رياح',d:5,f:K=>K.n(0,5,.6,'bandpass',300,900,2,2)},
+{id:'wave',c:'snd',n:'أمواج',d:8,f:K=>{for(let i=0;i<3;i++)K.n(i*2.6,i*2.6+2.6,.7,'lowpass',400,1500,.7,1.2)}}];
+function wavEnc(b){const d=b.getChannelData(0),n=d.length;let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));const k=pk>0?.9/pk:1,a=new ArrayBuffer(44+n*2),v=new DataView(a),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SFXR,true);v.setUint32(28,SFXR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*k))*32767,true);return a}
+async function sfxFile(id){if(SFXC[id])return SFXC[id];const d=SFX_LIST.find(q=>q.id==id),oc=new OfflineAudioContext(1,Math.ceil(d.d*SFXR),SFXR);d.f(sfxKit(oc));const buf=await oc.startRendering();return SFXC[id]=new File([wavEnc(buf)],d.n+'.wav',{type:'audio/wav'})}
+async function sfxAdd(id){try{let mid=SFXM[id];if(!mid||!media(mid)){const a=await importFiles([await sfxFile(id)]);if(!a[0])return;mid=SFXM[id]=a[0].id}addTL(mid,'add')}catch(e){toast('تعذّر إضافة الصوت','er')}}
+$('lpc').addEventListener('click',async e=>{if(S.tab!='songs')return;const t=e.target;let b;
+if(b=t.closest('[data-sgc]')){sgStop();SG.cat=b.dataset.sgc;return renderLP()}
+if(t.closest('#sgGo'))return sgSearch();
+if(b=t.closest('[data-sgx]'))return sgExt(b.dataset.sgx);
+if(b=t.closest('[data-sg]')){const i=+b.dataset.i;if(b.dataset.sg=='prev'){const r=SG.res[i];if(r){sgPlay('s'+i,r.preview);sgRes()}}else sgAddSong(i);return}
+if(b=t.closest('[data-sgf]')){const k=b.dataset.k;if(b.dataset.sgf=='add')return sfxAdd(k);
+  if(SG.pi=='f'+k){sgStop();return renderLP()}const f=await sfxFile(k);sgPlay('f'+k,URL.createObjectURL(f));renderLP()}});
+$('lpc').addEventListener('input',e=>{if(e.target.id=='sgq')SG.q=e.target.value});
+$('lpc').addEventListener('keydown',e=>{if(e.target.id=='sgq'&&e.key=='Enter'){e.preventDefault();SG.q=e.target.value;sgSearch()}});
+
+$('lt').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;if(typeof sgStop=='function')sgStop();renderLP()});
 $('lpc').addEventListener('click',e=>{const t=e.target;let b;
 if(b=t.closest('[data-act]')){const id=+b.closest('[data-id]').dataset.id,a=b.dataset.act;if(a=='del')removeMedia(id);else if(a=='prev')prevAudio(id);else addTL(id,a);return}
 if(t.closest('#impb'))return $('fi').click();if(t.closest('#impa'))return $('fia').click();if(t.closest('#addT'))return addText();
@@ -952,7 +1018,7 @@ const CHS=(p,ops,cur,tg='')=>`<div class="chips">${ops.map(a=>`<span class="chip
 const SEC=(key,ic,title,body,open=true)=>`<details class="sc" data-n="${key}" ${OPEN[key]===undefined?(open?'open':''):(OPEN[key]?'open':'')}><summary>${I(ic)}${title}</summary><div class="sb">${body}</div></details>`;
 const IN_OPS=[['none','بدون'],['fade','ظهور تدريجي'],['up','صعود'],['down','نزول'],['left','من اليسار'],['right','من اليمين'],['pop','بوب (ارتداد)'],['zoom','تكبير'],['blur','من التمويه'],['bounce','قفزة'],['type','كتابة']];
 const OUT_OPS=[['none','بدون'],['fade','اختفاء تدريجي'],['up','صعود'],['down','نزول'],['zoom','تصغير'],['pop','بوب']];
-const FXP={'تقريب سريع ثم يهدأ':{zm:'in',za:84,ze:'out'},'تقريب بطيء':{zm:'in',za:40,ze:'io'},'ابتعاد (زوم أوت)':{zm:'out',za:40,ze:'out'},'اهتزاز قوي يتلاشى':{sk:100,skd:18,skb:true},'اهتزاز خفيف':{sk:25,skd:0,skb:false},'ظهور من الأسود':{dki:.5},'إزالة الحركة':{zm:'none',sk:0,skd:0,skb:false,dki:0,dko:0}};
+const FXP={'تقريب سريع ثم يهدأ':{zm:'in',za:84,ze:'out'},'تقريب بطيء':{zm:'in',za:40,ze:'io'},'ابتعاد (زوم أوت)':{zm:'out',za:40,ze:'out'},'ظهور من الأسود':{dki:.5},'إزالة الحركة':{zm:'none',dki:0,dko:0}};
 const ZE_OPS=[['out','سريع ثم يهدأ'],['in','بطيء ثم يسرع'],['io','متدرّج'],['lin','ثابت السرعة']],ZM_OPS=[['none','بدون'],['in','تقريب (زوم إن)'],['out','ابتعاد (زوم أوت)']];
 const LP_OPS=[['none','بدون'],['pulse','نبض'],['float','طفو'],['shake','اهتزاز']];
 const volCtl=(o,tg)=>{const v=Math.round(o.vol*100);return `<div class="f"><div class="fl"><span>مستوى الصوت</span><span class="fv"><input type="number" data-p="vol" data-sc="100" ${T_(tg)} min="0" max="200" step="1" value="${v}"><em>%</em></span></div><div class="volrow"><button class="tb" data-act="vol-" ${T_(tg)} title="خفض">${I('vold')}</button><input type="range" data-p="vol" data-sc="100" ${T_(tg)} min="0" max="200" step="1" value="${v}" style="--v:${v/2}%"><button class="tb" data-act="vol+" ${T_(tg)} title="رفع">${I('volu')}</button></div></div>`};
@@ -973,13 +1039,10 @@ else{const am=m.hasAudio!==false;b+=SEC('c0','audio','الصوت المنفصل'
 +SEC('c3','scissors','القص',F('بداية القص','s',o.s,0,m.d||1,.05,'s')+F('نهاية القص','e',o.e,0,m.d||1,.05,'s'),false)}
 b+=SEC('c4','move','الحجم والموضع',CHS('fit',[['fit','احتواء'],['fill','ملء الشاشة']],o.fit)+CKB('خلفية ضبابية عند الاحتواء','bgb',o.bgb)+posBox(o),!img||true);
 b+=SEC('c5','wand','الفلتر والتعديل',fltBox(o),false);
-b+=SEC('c6','gauge','حركة الكاميرا (زوم واهتزاز)',`<div class="chips">${Object.keys(FXP).map(n=>`<span class="chip" data-act="fxp" data-n="${n}">${n}</span>`).join('')}</div>`
+b+=SEC('c6','gauge','حركة الكاميرا (زوم)',`<div class="chips">${Object.keys(FXP).map(n=>`<span class="chip" data-act="fxp" data-n="${n}">${n}</span>`).join('')}</div>`
 +SEL('تقريب / ابتعاد الكاميرا','zm',o.zm||'none',ZM_OPS)+F('مقدار الزوم','za',o.za==null?40:o.za,5,200,1,'%')+SEL('شكل حركة الزوم','ze',o.ze||'out',ZE_OPS)
-+F('اهتزاز الكاميرا','sk',o.sk||0,0,100,1,'%')+F('مدة تلاشي الاهتزاز (0 = ثابت)','skd',o.skd||0,0,60,.5,'s')+CKB('تمويه حركة مع الاهتزاز','skb',!!o.skb)
 +F('ظهور من الأسود','dki',o.dki||0,0,3,.1,'s')+F('اختفاء إلى الأسود','dko',o.dko||0,0,3,.1,'s'),false);
-b+=SEC('c7','layers','شاشة مقسومة (كام فوق + لعبة تحت)',`<div class="note">${I('info')}<span>اختر فيديو ثاني (مثلاً الكام) يظهر في الشريط العلوي، والمقطع الحالي يملأ الباقي. الصوت يبقى من المقطع الرئيسي.</span></div>`
-+SEL('فيديو الشريط العلوي','tm',o.tm||0,[[0,'بدون']].concat(S.media.filter(q=>q.kind=='video'&&q.id!=o.m).map(q=>[q.id,q.name])))
-+F('ارتفاع الشريط العلوي','th',o.th||29,5,70,1,'%')+F('بداية فيديو الأعلى','ts',o.ts||0,0,(media(o.tm)||{}).d||600,.05,'s')+F('تكبير فيديو الأعلى','tz',o.tz||100,100,300,1,'%')+F('إزاحة أفقية','tx',o.tx||0,-50,50,.5,'%'),false);h=head+b}
+h=head+b}
 else if(k=='a'){const m=media(o.m)||{};t='مقطع صوتي';ic='audio';sub=fmtS(o.L);
 h=`<div class="sb" style="padding-top:12px"><div class="mini"><div class="mt" style="background:linear-gradient(135deg,#0f3a35,#10201f);color:var(--teal)">${I('music')}</div><div><b>${esc(m.name||'')}</b><small>${o.lk?'مرتبط بمقطع الفيديو':'مسار مستقل'}</small></div></div></div>`
 +SEC('a1','vold','مستوى الصوت',volCtl(o,'')+CKB('كتم هذا المقطع','mute',o.mute)+F('ظهور تدريجي','fi',o.fi,0,Math.min(10,o.L/2),.1,'s')+F('اختفاء تدريجي','fo',o.fo,0,Math.min(10,o.L/2),.1,'s')+(o.lk?`<div class="acts"><button class="btn g sm" data-act="unlinkself">${I('unlink')}فك الربط عن الفيديو</button></div>`:''))
@@ -1006,10 +1069,10 @@ if(el.type=='checkbox')el.checked=!!v;else if(el.type=='range'||el.type=='number
 function setProp(o,p,v,tg){if(!o)return;if(tg=='pj'){S.pj[p]=v;if(p=='bg'||p=='fd'||p=='wmc'||p=='wmp'){}commit();return}
 const k=tg=='la'?'a':S.sel&&S.sel.k,m=media(o.m);
 if(p=='s')o.s=clamp(v,0,o.e-.2);else if(p=='e'){if(k=='c'&&o.kind=='i')o.e=clamp(v,.3,3600);else o.e=clamp(v,o.s+.2,m?m.d:v)}
-else if(p=='sp')o.sp=clamp(v,.1,8);else if(p=='L')o.L=Math.max(.3,v);else if(p=='t0')o.t0=Math.max(0,v);else if(p=='text')o.text=v;else if(p=='tm')o.tm=+v||0;else o[p]=v;
+else if(p=='sp')o.sp=clamp(v,.1,8);else if(p=='L')o.L=Math.max(.3,v);else if(p=='t0')o.t0=Math.max(0,v);else if(p=='text')o.text=v;else o[p]=v;
 if(k=='a'&&o.lk&&(p=='s'||p=='e'||p=='sp'||p=='t0'))o.lk=0;
 if(p=='font')loadF(v,o.text);
-if(['s','e','sp','L','t0','text','vol','mute','lk','tm','ts'].includes(p)){lay();tl();if(p!='text'&&p!='vol'&&p!='mute')sync(true)}
+if(['s','e','sp','L','t0','text','vol','mute','lk'].includes(p)){lay();tl();if(p!='text'&&p!='vol'&&p!='mute')sync(true)}
 commit()}
 $('ib').addEventListener('input',e=>{const t=e.target;if(!t.dataset.p)return;const o=tgt(t.dataset.t);if(!o)return;const sc=+t.dataset.sc||1;
 let v=t.type=='checkbox'?t.checked:(t.type=='range'||t.type=='number')?(+t.value)/sc:t.value;if((t.type=='range'||t.type=='number')&&!isFinite(v))return;
@@ -1066,9 +1129,6 @@ S.sel={k,id:n.id};tl();insp();renderLP();updTB();commit();SND.pop()};
    ===================================================================== */
 function sync(force){const T=S.T,c=curClip(),want=new Set();
 if(c&&c.kind=='v'&&!S.tr.v.hide){const m=media(c.m);if(m){const el=vidEl(m);want.add(m.id);const w=Math.min(c.e,c.s+(T-c.t0)*c.sp);if(el.playbackRate!==c.sp)el.playbackRate=c.sp;
-if(force||Math.abs(el.currentTime-w)>.3){try{el.currentTime=w}catch(e){}}
-if(S.playing&&el.paused)el.play().catch(()=>{});if(!S.playing&&!el.paused)el.pause()}}
-if(c&&c.tm&&!S.tr.v.hide){const tm=media(c.tm);if(tm&&tm.kind=='video'&&tm.id!=c.m){const el=vidEl(tm);want.add(tm.id);const w=clamp((c.ts||0)+(T-c.t0)*c.sp,0,Math.max(0,(tm.d||1e9)-.05));if(el.playbackRate!==c.sp)el.playbackRate=c.sp;
 if(force||Math.abs(el.currentTime-w)>.3){try{el.currentTime=w}catch(e){}}
 if(S.playing&&el.paused)el.play().catch(()=>{});if(!S.playing&&!el.paused)el.pause()}}
 const i=c?S.clips.indexOf(c):-1,nx=S.clips[i+1];
