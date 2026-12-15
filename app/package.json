@@ -1,0 +1,23 @@
+{
+  "name": "absi-fans-hub",
+  "productName": "Absi Fans Hub",
+  "description": "Absi Fans Hub - Video editor & community",
+  "main": "main/main.js",
+  "author": "Absi Fans",
+  "version": "1.0",
+  "releaseDate": "2026-12-15",
+  "notes": {
+    "ar": [
+      "الإصدار 1.0",
+      "الإصدار الأول من Absi Fans Hub: محرر فيديو ومجتمع للمعجبين",
+      "إضافة بث عبسي من كيك، إعدادات واختصارات (Ctrl+, و F1)",
+      "نظام تحديث من GitHub: يفحص عند التشغيل وكل 10 دقائق ويثبّت التحديث ويعيد فتح البرنامج"
+    ],
+    "en": [
+      "Version 1.0",
+      "First release of Absi Fans Hub: video editor and community for fans",
+      "Add Absi streams from Kick, settings and shortcuts (Ctrl+, and F1)",
+      "GitHub update system: checks on start and every 10 minutes, installs the update and re-opens the app"
+    ]
+  }
+}
