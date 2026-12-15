@@ -135,7 +135,7 @@ function firstRunPrefs() {
     const j = JSON.parse(fs.readFileSync(path.join(dataDir, 'install.json'), 'utf8').replace(/^﻿/, ''));
     const out = {};
     if (j && j.lang) out.lang = j.lang === 'en' ? 'en' : 'ar';
-    if (j && j.theme) out.theme = (j.theme === 'light' || j.theme === 'xmas') ? j.theme : 'dark';
+    if (j && j.theme) out.theme = j.theme === 'light' ? 'light' : 'dark';
     return out;
   } catch (e) { return {}; }
 }

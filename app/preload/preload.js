@@ -1,19 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('absiKick', {
-  // يجلب معلومات البث (العنوان، المدة، الجودات المتاحة)
-  info: (url) => ipcRenderer.invoke('kick:info', url),
-  // يحمّل جزء من البث ويحوله إلى mp4 ويرجّع الملف
-  clip: (opts) => ipcRenderer.invoke('kick:clip', opts),
-  cancel: () => ipcRenderer.invoke('kick:cancel'),
-  openFolder: () => ipcRenderer.invoke('kick:openFolder'),
-  onProgress: (cb) => {
-    const h = (_e, p) => cb(p);
-    ipcRenderer.on('kick:progress', h);
-    return () => ipcRenderer.removeListener('kick:progress', h);
-  }
-});
-
 // الإعدادات + التحديثات (GitHub)
 contextBridge.exposeInMainWorld('absiApp', {
   info: () => ipcRenderer.invoke('app:info'),

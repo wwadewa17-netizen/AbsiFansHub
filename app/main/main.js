@@ -1,6 +1,5 @@
 const { app, BrowserWindow, shell, Menu, ipcMain, screen } = require('electron');
 const path = require('path');
-const kick = require('./kick');
 const settings = require('./settings');
 const updater = require('./updater');
 
@@ -8,7 +7,6 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');   // التصد�
 app.commandLine.appendSwitch('enable-gpu-rasterization');
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
-kick.register(ipcMain);
 let mainWin = null;
 // نظام التحديث (GitHub) من AxForge: update:check · update:run (+ حدث update:progress) — شوف main/updater.js
 function handle(ch, fn) { ipcMain.handle(ch, (_e, ...a) => fn(...a)); }
@@ -55,7 +53,6 @@ function create() {
   });
   Menu.setApplicationMenu(null);
   mainWin = w;
-  kick.setMain(w.webContents);
   w.maximize();
 
   let t = null;

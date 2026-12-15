@@ -254,20 +254,6 @@ input[type=range]{direction:ltr}.volrow{direction:ltr}#resinfo{direction:ltr;uni
 @media (max-height:760px){#top{height:48px}.phd{height:32px}#sw{margin:8px}.tpn{height:50px}.tlt{height:40px}.ihd{height:42px}.hero img{height:110px}.hero h2{font-size:34px;margin:10px 0 2px}.grid{margin-top:20px}.card{padding:22px 18px}}
 @media (max-width:1100px){#editor{grid-template-columns:260px minmax(0,1fr) 250px}}
 
-/* ---------- Absi stream (Kick VOD) ---------- */
-.kbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid #53fc1855;background:linear-gradient(180deg,#14200f,#0f160c);color:#fff;cursor:pointer;text-align:right;font:inherit;transition:.2s}
-.kbtn:hover{border-color:#53fc18;background:#192a12}
-.kbtn .kic{width:40px;height:40px;border-radius:12px;background:#53fc18;color:#0b1a05;display:grid;place-items:center;flex:none;font:900 18px Anton,Cairo}
-.kbtn b{display:block;font-size:14.5px}.kbtn small{color:var(--mu);font-size:12px}
-.kin{width:100%;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--ln2);background:var(--bg);color:#fff;font:600 13.5px Consolas,Cairo,monospace;direction:ltr;text-align:left}
-.kin:focus{outline:none;border-color:#53fc18}
-.krow{display:flex;gap:8px;align-items:stretch}.krow .kin{flex:1}
-.kmeta{background:#0b080b;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}.kmeta b{color:#53fc18}
-.kerr{color:#ff7a8d;font-size:12.5px;line-height:1.6}
-.kchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);cursor:pointer}.kchk input{accent-color:#53fc18;width:16px;height:16px}
-#km .bx{width:min(780px,94vw);max-height:94vh;overflow:auto}#kv{width:100%;aspect-ratio:16/9;max-height:300px;background:#000;border-radius:12px;border:1px solid var(--ln2)}
-.kchips{display:flex;gap:6px;flex-wrap:wrap}.kchips .chip{cursor:pointer}.krow .btn{flex:none}
-
 /* ---------- Settings / Shortcuts / Updates ---------- */
 #setb{position:relative}
 .udot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:var(--r);box-shadow:0 0 0 2px #120e12,0 0 10px var(--r);animation:pl 1.6s infinite}
@@ -460,38 +446,6 @@ input[type=range]{direction:ltr}.volrow{direction:ltr}#resinfo{direction:ltr;uni
   <div class="ft"><button class="btn g" id="xx"><i data-i="x"></i>إلغاء</button><button class="btn" id="xg" data-s="primary"><i data-i="dl"></i>ابدأ التصدير</button></div>
 </div></div>
 
-<!-- Absi stream modal -->
-<div class="mdl" id="km"><div class="bx">
-  <div class="hd"><i data-i="tv"></i>إضافة بث عبسي<button class="tb" id="kc" style="margin-right:auto"><i data-i="x"></i></button></div>
-  <div class="bdy" id="k1">
-    <div><label class="l">رابط البث من كيك</label>
-      <div class="krow"><input class="kin" id="kurl" placeholder="https://kick.com/absi/videos/..." spellcheck="false"><button class="btn sm" id="kfetch"><i data-i="link"></i><span>جلب</span></button></div></div>
-    <div class="kerr" id="kerr" hidden></div>
-    <div id="kopt" style="display:none;flex-direction:column;gap:14px">
-      <div class="kmeta" id="kmeta"></div>
-      <video id="kv" controls playsinline></video>
-      <div class="note"><i data-i="info"></i><span>اختار <b>«كل البث»</b> لتحميل البث كامل مهما كانت مدته، أو حرّك الشريط لمكان البداية واضغط <b>«ابدأ من هنا»</b> وحدد المدة أو مكان النهاية <b>«انتهِ هنا»</b>. ما فيه حد أقصى للمدة.</span></div>
-      <div class="row2">
-        <div><label class="l">بداية المقطع (س:د:ث)</label><div class="krow"><input class="kin" id="kst" value="00:00:00"><button class="btn g sm" id="kfrom" type="button">ابدأ من هنا</button></div></div>
-        <div><label class="l">مدة المقطع (س:د:ث) — بدون حد أقصى</label><div class="krow"><input class="kin" id="kln" value="00:10:00"><button class="btn g sm" id="kto" type="button">انتهِ هنا</button></div></div>
-      </div>
-      <div class="kchips"><span class="chip" data-len="all">كل البث</span><span class="chip" data-len="rest">من البداية المحددة للنهاية</span><span class="chip" data-len="600">10 د</span><span class="chip" data-len="1800">30 د</span><span class="chip" data-len="3600">ساعة</span><span class="chip" data-len="7200">ساعتين</span><span class="chip" data-len="14400">4 ساعات</span></div>
-      <div class="kmeta" id="krange"></div>
-      <div class="row2">
-        <div><label class="l">الجودة (كل ما زادت زاد الحجم)</label><select class="sel" id="kq"></select></div>
-        <div><label class="kchk" style="margin-top:28px"><input type="checkbox" id="kadd" checked>أضِف المقطع للخط الزمني</label></div>
-      </div>
-    </div>
-  </div>
-  <div class="bdy" id="k2" hidden>
-    <div id="kpct" style="font:900 40px/1 Anton,Cairo;text-align:center">0<small style="font-size:20px;color:var(--mu)">%</small></div>
-    <div class="pbar"><i id="kpb"></i></div>
-    <div id="kinfo" style="text-align:center;color:var(--mu);font:700 13px Consolas,Cairo,monospace;direction:ltr;min-height:18px"></div>
-    <div class="note"><i data-i="info"></i><span>جاري تحميل المقطع من كيك وتحويله إلى mp4… لا تسكّر النافذة.</span></div>
-  </div>
-  <div class="ft"><button class="btn g" id="kx"><i data-i="x"></i><span>إغلاق</span></button><button class="btn" id="kgo" data-s="primary" hidden><i data-i="scissors"></i>قص وإضافة</button></div>
-</div></div>
-
 <!-- settings modal -->
 <div class="mdl" id="axUpd" style="z-index:170"><div class="bx" id="axUpdBx"></div></div>
 <div class="mdl" id="sm"><div class="bx st">
@@ -615,7 +569,6 @@ function loadF(f,t){return document.fonts.load(`800 40px "${f}"`,t||'Abc').catch
 /* الخطوط: Cairo فوراً، والباقي بالخلفية بعد ما تظهر الواجهة (بدل تحميل 20 خط وقت الفتح) */
 loadF('Cairo');
 addEventListener('load',()=>{const q=FONTS.map(f=>f[0]).filter(f=>f!='Cairo');const nx=()=>{const f=q.shift();if(f)loadF(f).then(()=>setTimeout(nx,80))};setTimeout(nx,2500)},{once:true});
-let _hlsP=null;function loadHls(){if(window.Hls)return Promise.resolve();return _hlsP||(_hlsP=new Promise(r=>{const sc=document.createElement('script');sc.src='vendor/hls.min.js';sc.onload=()=>r();sc.onerror=()=>{window.__nohls=1;r()};document.head.appendChild(sc)}))}
 const fmt=t=>{t=Math.max(0,t||0);const h=t/3600|0,mi=(t%3600)/60|0;return (h?h+':'+String(mi).padStart(2,'0'):String(t/60|0).padStart(2,'0'))+':'+String(t%60|0).padStart(2,'0')+'.'+(t*10%10|0)};
 const fmtS=t=>{t=Math.max(0,t||0);const m=t/60|0,s=t%60;return m?m+':'+String(s|0).padStart(2,'0'):(s<10?s.toFixed(1):(s|0))+'s'};
 
@@ -937,7 +890,6 @@ return `<div class="mc ${m.kind} ${u?'used':''}" draggable="true" data-id="${m.i
 function renderLP(){const c=$('lpc'),st=c.scrollTop;document.querySelectorAll('#lt button').forEach(b=>b.classList.toggle('on',b.dataset.tab==S.tab));let h='';
 if(S.tab=='media'){const cnt=k=>k=='all'?S.media.length:S.media.filter(m=>m.kind==k).length,list=S.media.filter(m=>S.mf=='all'||m.kind==S.mf);
 h=`<div class="imp" id="impb"><div class="big">${I('upload')}</div><b>استيراد وسائط</b><small>فيديو • صور • صوت — أو اسحب الملفات وأفلتها هنا</small></div>
-<button class="kbtn" id="kickb" type="button"><span class="kic">K</span><span><b>إضافة بث عبسي</b><small>الصق رابط بث من كيك وحوّله لمقطع mp4</small></span></button>
 <div class="chips">${[['all','الكل'],['video','فيديو'],['image','صور'],['audio','صوت']].map(a=>`<span class="chip ${S.mf==a[0]?'on':''}" data-mf="${a[0]}">${a[1]} ${cnt(a[0])}</span>`).join('')}</div>
 ${list.length?`<div id="lib">${list.map(cardHTML).join('')}</div><div class="note">${I('info')}<span>اسحب الملف إلى الخط الزمني، أو اضغط <b>+</b> عليه. عند إضافة فيديو يظهر صوته تلقائياً <b>منفصلاً</b> في مسار «صوت».</span></div>`:`<div class="empty">${S.media.length?'لا توجد ملفات من هذا النوع':'لا توجد ملفات بعد.<br>ابدأ باستيراد فيديو أو صورة من جهازك.'}</div>`}`}
 else if(S.tab=='audio'){const au=S.media.filter(m=>m.kind=='audio');
@@ -961,63 +913,6 @@ $('lpc').addEventListener('dragend',e=>{DRAGM=null;clearDrop();document.querySel
 $('fi').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const ov=window._ovPick;window._ovPick=false;
 const add=await importFiles(files);if(ov)add.filter(m=>m.kind=='image').forEach(m=>addTL(m.id,'ovl'))};
 $('fia').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(files.length)importFiles(files)};
-
-/* ---------- Absi stream (Kick VOD -> mp4) ---------- */
-const K={info:null,busy:false,off:null,hls:null};
-const kpt=s=>{const p=String(s).trim().split(':').map(Number);if(!p.length||p.length>3||p.some(x=>isNaN(x)||x<0))return NaN;return p.reduce((a,b)=>a*60+b,0)};
-const kfmt=t=>{t=Math.max(0,Math.round(t));return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')};
-const kmmss=t=>{t=Math.max(0,Math.round(t));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
-function kErr(t){const e=$('kerr');e.textContent=t;e.hidden=!t}
-function kStopPlayer(){if(K.hls){try{K.hls.destroy()}catch(e){}K.hls=null}const v=$('kv');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}}
-function kReset(){kStopPlayer();K.info=null;$('k1').hidden=false;$('k2').hidden=true;$('kopt').style.display='none';$('kgo').hidden=true;kErr('');$('kfetch').disabled=false;$('kpb').style.width='0'}
-function openKick(){loadHls();if(!window.absiKick)return toast('هذي الخاصية تشتغل في تطبيق الكمبيوتر (Absi Fans Hub) فقط','er');kReset();$('km').classList.add('on');setTimeout(()=>$('kurl').focus(),50)}
-function closeKick(){if(K.busy){window.absiKick.cancel();K.busy=false;if(K.off){K.off();K.off=null}}kStopPlayer();$('km').classList.remove('on')}
-function kRange(){const st=kpt($('kst').value),ln=kpt($('kln').value),r=$('krange');
-if(isNaN(st)||isNaN(ln)||ln<1){r.innerHTML='<span style="color:#ff7a8d">أدخل الأوقات بشكل صحيح</span>';return null}
-const du=K.info&&K.info.duration;
-r.innerHTML=`المقطع: <b>${kfmt(st)}</b> ← <b>${kfmt(st+ln)}</b> &nbsp;(المدة ${kfmt(ln)})`+(du?` &nbsp;•&nbsp; من أصل ${kfmt(du)}`:'');return{st,ln}}
-function kSetLen(sec){const st=kpt($('kst').value)||0,du=K.info&&K.info.duration;if(du&&st+sec>du)sec=Math.max(1,du-st);$('kln').value=kfmt(sec);kRange()}
-function kChip(v){const du=K.info&&K.info.duration;
-if(v=='all'||v=='rest'){if(!du)return toast('مدة هذا البث غير معروفة، اكتب المدة يدوياً','er');if(v=='all')$('kst').value='00:00:00';return kSetLen(du)}
-kSetLen(+v)}
-async function kFetch(){const u=$('kurl').value.trim();if(!u)return kErr('الصق رابط البث أولاً');kErr('');kStopPlayer();$('kopt').style.display='none';$('kgo').hidden=true;
-const lb=$('kfetch').querySelector('span');$('kfetch').disabled=true;lb.textContent='جاري الجلب… (ممكن ياخذ 10-20 ثانية)';
-const r=await window.absiKick.info(u);$('kfetch').disabled=false;lb.textContent='جلب';
-if(!r.ok)return kErr(r.error);K.info=r;
-$('kmeta').innerHTML=`<b>${esc(r.title)}</b><br>مدة البث الكاملة: <b>${r.duration?kfmt(r.duration):'غير معروفة'}</b>`;
-const best=r.qualities.reduce((a,q,i)=>(q.height&&q.height<=720&&(a<0||q.height>r.qualities[a].height))?i:a,-1);
-$('kq').innerHTML=r.qualities.map((q,i)=>`<option value="${i}">${esc(q.label)}</option>`).join('');$('kq').value=best>=0?best:0;
-$('kst').value='00:00:00';$('kln').value=kfmt(Math.min(600,r.duration||600));kRange();$('kopt').style.display='flex';$('kgo').hidden=false;
-const v=$('kv');await loadHls();
-if(window.Hls&&Hls.isSupported()){const h=K.hls=new Hls({maxBufferLength:20,startPosition:0});h.loadSource(r.master);h.attachMedia(v);
-h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){kErr('تعذّرت المعاينة داخل التطبيق، لكن تقدر تكمل القص بكتابة الوقت يدوياً.')}})}
-else kErr('تعذّر تحميل مكتبة المعاينة (hls.js). تقدر تكمل القص بكتابة الأوقات يدوياً.')}
-async function kGo(){const r=K.info,g=kRange();if(!r||!g)return kErr('تأكد من وقت البداية والمدة');
-if(r.duration&&g.st>=r.duration)return kErr('وقت البداية أكبر من مدة البث');if(r.duration&&g.st+g.ln>r.duration){g.ln=Math.max(1,r.duration-g.st);$('kln').value=kfmt(g.ln);kRange()}
-kErr('');K.busy=true;$('k1').hidden=true;$('k2').hidden=false;$('kgo').hidden=true;$('kpct').firstChild.textContent='0';$('kpb').style.width='0';
-try{$('kv').pause()}catch(e){}
-$('kinfo').textContent='';K.off=window.absiKick.onProgress(p=>{$('kpct').firstChild.textContent=p.pct;$('kpb').style.width=p.pct+'%';$('kinfo').textContent=kfmt(p.sec||0)+' / '+kfmt(g.ln)+(p.mb?'   •   '+(p.mb>=1024?(p.mb/1024).toFixed(2)+' GB':Math.round(p.mb)+' MB'):'')});
-const q=r.qualities[+$('kq').value]||r.qualities[0],add=$('kadd').checked;
-const res=await window.absiKick.clip({url:q.url,start:g.st,length:g.ln,title:r.title});
-if(K.off){K.off();K.off=null}
-if(!K.busy)return; /* تم الإلغاء */
-K.busy=false;$('k2').hidden=true;$('k1').hidden=false;$('kgo').hidden=false;
-if(!res.ok)return kErr(res.error);
-$('kpct').firstChild.textContent='100';$('kpb').style.width='100%';
-$('kinfo').textContent='';const mm=await importUrl(res.url,res.name);
-if(!mm)return kErr('تم حفظ المقطع في Videos\\AbsiFansHub\\streams لكن تعذّر فتحه داخل البرنامج');
-if(add)addTL(mm.id,'add');
-/* نجهّز المقطع التالي: يبدأ من نهاية اللي قصّيناه */
-$('kst').value=kfmt(g.st+g.ln);kRange();
-toast('تمت إضافة المقطع بصيغة mp4 — تقدر تقص مقطع ثاني','ok')}
-$('kc').onclick=$('kx').onclick=closeKick;$('kfetch').onclick=kFetch;$('kgo').onclick=kGo;
-$('kurl').addEventListener('keydown',e=>{if(e.key=='Enter')kFetch()});
-$('kfrom').onclick=()=>{$('kst').value=kfmt($('kv').currentTime||0);kRange()};
-$('kto').onclick=()=>{const g=kRange();if(!g)return;const d=Math.round(($('kv').currentTime||0)-g.st);if(d<1)return kErr('حرّك الشريط لمكان بعد وقت البداية');kErr('');kSetLen(d)};
-$('kst').addEventListener('change',()=>{const t=kpt($('kst').value);if(!isNaN(t)){try{$('kv').currentTime=t}catch(e){}}kRange()});
-$('kln').addEventListener('change',()=>{const t=kpt($('kln').value);if(!isNaN(t))kSetLen(t);else kRange()});
-document.querySelector('.kchips').addEventListener('click',e=>{const c=e.target.closest('[data-len]');if(c)kChip(c.dataset.len)});
-$('lpc').addEventListener('click',e=>{if(e.target.closest('#kickb'))openKick()});
 
 /* =====================================================================
    inspector
@@ -1327,7 +1222,6 @@ b.innerHTML=`<div class="sc2"><div class="st-sec">${I('bell')}الصوت</div>
  <div class="st-row"><div class="tx"><b>فحص التحديثات تلقائياً</b><small>عند تشغيل البرنامج وكل 10 دقائق، ولو فيه إصدار جديد بينزّل ويتثبّت لحاله ويفتح البرنامج من جديد (ما يثبّت وأنت شغّال على مشروع، بس بتظهر نقطة حمرا على زر الإعدادات).</small></div>${swh('autoCheck',s.autoCheck)}</div>
  <div class="st-row"><div class="tx"><b>تفاصيل الإصدار والتحديثات</b><small>الإصدار الحالي، آخر تحديث، وسجل التعديلات</small></div><button class="btn g sm" data-a="tab" data-t="updates">${I('refresh')}فتح</button></div></div>
 <div class="sc2"><div class="st-sec">${I('film')}الملفات</div>
- <div class="st-row"><div class="tx"><b>مجلد بثوث عبسي</b><small>الملفات اللي حمّلتها من «إضافة بث عبسي»</small></div><button class="btn g sm" data-a="folder">${I('film')}فتح المجلد</button></div></div>
 <div class="sc2"><div class="st-sec">${I('alert')}متقدم</div>
  <div class="st-row"><div class="tx"><b>إعادة ضبط الإعدادات</b><small>يرجّع الصوت وحجم الواجهة وفحص التحديثات للوضع الافتراضي (ما يمس مشاريعك).</small></div><button class="btn g sm" data-a="reset">${I('undo')}${U.resetArm?'اضغط للتأكيد':'إعادة ضبط'}</button></div></div>`}
 
@@ -1456,7 +1350,6 @@ $('sm').addEventListener('click',async e=>{
   if(act=='check')doCheck(true);else if(act=='upd'){if(!U.confirm&&U.check&&U.check.canUpdate&&studioBusy()){U.confirm=true;render()}else updGo()}
   else if(act=='repo'){AP&&SI&&AP.openExternal(SI.repoUrl)}
   else if(act=='tab'){setTab(a.dataset.t);if(a.dataset.t==='updates')maybeCheck()}
-  else if(act=='folder'){window.absiKick&&window.absiKick.openFolder()}
   else if(act=='copy'){const t=infoText();try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}toast('تم نسخ المعلومات','ok')}
   else if(act=='reset'){if(!U.resetArm){U.resetArm=true;render();setTimeout(()=>{if(U.resetArm){U.resetArm=false;SM.open&&SM.tab==='general'&&render()}},4000);return}
     U.resetArm=false;if(AP){const s=await AP.resetSettings();if(SI)SI.settings=s;applySettings(s)}toast('تمت إعادة ضبط الإعدادات','ok');render()}});

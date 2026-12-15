@@ -59,13 +59,13 @@ static class Strings
         Add("sub", "كل شي لفانزات ومصممين عبسي في مكان واحد", "Everything for Absi's fans and designers in one place");
         Add("title", "AbsiFansHub - التثبيت", "AbsiFansHub - Setup");
         Add("p1h", "أهلاً بك في AbsiFansHub", "Welcome to AbsiFansHub");
+        Add("p1s", "اختر لغتك والمظهر المفضّل لديك. تقدر تغيّرهم لاحقًا من داخل البرنامج.", "Pick your language and preferred look. You can change them later inside the app.");
         Add("lang", "اللغة", "Language");
         Add("theme", "المظهر", "Theme");
-        Add("ar", "العربية", "Arabic");
+        Add("ar", "العربية", "العربية");
         Add("en", "English", "English");
-        Add("light", "نهاري ☀", "Light ☀");
-        Add("dark", "ليلي ☾", "Dark ☾");
-        Add("xmas", "كريسماس ❄", "Christmas ❄");
+        Add("light", "نهاري  ☀", "Light  ☀");
+        Add("dark", "ليلي  ☾", "Dark  ☾");
         Add("next", "إكمال", "Continue");
         Add("p2h", "اختر مجلد التحميل", "Choose the install folder");
         Add("p2s", "سيتم تحميل ملفات البرنامج إلى هذا المجلد، وكل التحديثات القادمة ستُحمَّل إليه.", "The app files will be downloaded to this folder, and all future updates will go there too.");
@@ -897,18 +897,19 @@ class Pal
 {
     public bool Light;
     static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
-    public Color Bg    { get { return Light ? C(243, 245, 251) : C(7, 11, 20); } }
-    public Color Head  { get { return Light ? C(255, 255, 255) : C(11, 16, 32); } }
-    public Color Panel { get { return Light ? C(255, 255, 255) : C(14, 20, 38); } }
-    public Color Panel3 { get { return Light ? C(233, 236, 246) : C(24, 32, 56); } }
-    public Color Line  { get { return Light ? C(221, 225, 238) : C(30, 40, 66); } }
-    public Color Line2 { get { return Light ? C(200, 206, 224) : C(44, 56, 88); } }
-    public Color Txt   { get { return Light ? C(20, 24, 40) : C(232, 236, 250); } }
-    public Color Mut   { get { return Light ? C(90, 98, 125) : C(150, 160, 190); } }
-    public Color Ac    { get { return C(124, 108, 255); } }
-    public Color AcH   { get { return Light ? C(91, 75, 255) : C(79, 140, 255); } }
-    public Color AcD   { get { return C(79, 70, 229); } }
-    public Color Err   { get { return Light ? C(163, 32, 43) : C(242, 124, 134); } }
+    // same identity as the app: black surfaces + red accent (#ff2a47 / #c20a26), with a matching light mode
+    public Color Bg     { get { return Light ? C(250, 246, 247) : C(9, 8, 10); } }
+    public Color Head   { get { return Light ? C(255, 255, 255) : C(17, 16, 19); } }
+    public Color Panel  { get { return Light ? C(255, 255, 255) : C(23, 20, 26); } }
+    public Color Panel3 { get { return Light ? C(244, 233, 236) : C(32, 27, 34); } }
+    public Color Line   { get { return Light ? C(234, 221, 225) : C(42, 34, 42); } }
+    public Color Line2  { get { return Light ? C(214, 196, 202) : C(59, 48, 59); } }
+    public Color Txt    { get { return Light ? C(28, 17, 21) : C(246, 240, 243); } }
+    public Color Mut    { get { return Light ? C(122, 106, 113) : C(157, 143, 151); } }
+    public Color Ac     { get { return Light ? C(225, 29, 56) : C(255, 42, 71); } }
+    public Color AcH    { get { return Light ? C(244, 63, 90) : C(255, 90, 115); } }
+    public Color AcD    { get { return Light ? C(176, 10, 34) : C(194, 10, 38); } }
+    public Color Err    { get { return Light ? C(176, 74, 0) : C(255, 170, 90); } }
 }
 
 static class Gfx
@@ -929,7 +930,7 @@ static class Gfx
 class RBtn : Control
 {
     public Pal P;
-    public bool Primary, OnHead;
+    public bool Primary, OnHead, Check;
     bool hover, down;
     public RBtn(Pal p)
     {
@@ -956,17 +957,30 @@ class RBtn : Control
             {
                 Color c1 = hover ? P.AcH : P.Ac, c2 = down ? P.AcD : (hover ? P.Ac : P.AcD);
                 using (LinearGradientBrush lg = new LinearGradientBrush(r, c1, c2, 90f)) g.FillPath(lg, gp);
+                using (Pen pen = new Pen(Color.FromArgb(70, 255, 255, 255), 1f)) g.DrawPath(pen, gp);
             }
             else
             {
                 using (SolidBrush b = new SolidBrush(hover ? P.Panel3 : P.Panel)) g.FillPath(b, gp);
-                using (Pen pen = new Pen(hover ? P.Line2 : P.Line, 1f)) g.DrawPath(pen, gp);
+                using (Pen pen = new Pen(hover ? P.Ac : P.Line2, 1f)) g.DrawPath(pen, gp);
+            }
+        }
+        bool rtl = RightToLeft == RightToLeft.Yes;
+        if (Check && Primary)
+        {
+            // small tick badge on the leading edge of a selected option
+            int cx = rtl ? Width - 26 : 26, cy = Height / 2;
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(60, 255, 255, 255))) g.FillEllipse(b, cx - 10, cy - 10, 20, 20);
+            using (Pen pen = new Pen(Color.White, 2f))
+            {
+                pen.StartCap = LineCap.Round; pen.EndCap = LineCap.Round; pen.LineJoin = LineJoin.Round;
+                g.DrawLines(pen, new Point[] { new Point(cx - 4, cy), new Point(cx - 1, cy + 3), new Point(cx + 4, cy - 3) });
             }
         }
         Color fg = Primary ? Color.White : P.Txt;
         if (!Enabled) fg = Color.FromArgb(120, fg);
         TextFormatFlags f = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
-        if (RightToLeft == RightToLeft.Yes) f |= TextFormatFlags.RightToLeft;
+        if (rtl) f |= TextFormatFlags.RightToLeft;
         TextRenderer.DrawText(g, Text, Font, r, fg, f);
     }
 }
@@ -984,7 +998,11 @@ class RBar : Control
         g.Clear(Parent != null ? Parent.BackColor : P.Bg);
         Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
         int rad = Height / 2;
-        using (GraphicsPath gp = Gfx.Round(r, rad)) using (SolidBrush b = new SolidBrush(P.Panel3)) g.FillPath(b, gp);
+        using (GraphicsPath gp = Gfx.Round(r, rad))
+        {
+            using (SolidBrush b = new SolidBrush(P.Panel3)) g.FillPath(b, gp);
+            using (Pen pen = new Pen(P.Line, 1f)) g.DrawPath(pen, gp);
+        }
         int w = (int)((Width - 1) * (val / 1000.0));
         if (w < Height) w = val > 0 ? Height : 0;
         if (w > 0)
@@ -992,7 +1010,9 @@ class RBar : Control
             Rectangle fr = new Rectangle(0, 0, w, Height - 1);
             bool rtl = RightToLeft == RightToLeft.Yes;
             if (rtl) fr = new Rectangle(Width - 1 - w, 0, w, Height - 1);
-            using (GraphicsPath gp = Gfx.Round(fr, rad)) using (LinearGradientBrush lg = new LinearGradientBrush(fr, P.AcH, P.AcD, 0f)) g.FillPath(lg, gp);
+            using (GraphicsPath gp = Gfx.Round(fr, rad))
+            using (LinearGradientBrush lg = new LinearGradientBrush(new Rectangle(fr.X, fr.Y, Math.Max(1, fr.Width), fr.Height), rtl ? P.AcH : P.AcD, rtl ? P.AcD : P.AcH, 0f))
+                g.FillPath(lg, gp);
         }
     }
 }
@@ -1002,13 +1022,14 @@ class MainForm : Form
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, int w, int l);
 
-    const int W = 600, H = 440, HEAD = 84;
-    string lang, theme, dir;
+    const int W = 600, H = 480, HEAD = 88, FOOT = 36;
+    string lang, theme, dir, ver = "";
+    int step;
     Pal pal = new Pal();
     Image logo;
     Panel p1, p2, p3;
-    Label l1h, lLang, lTheme, l2h, l2s, l3h, status, pctLbl, errLbl;
-    RBtn rAr, rEn, rLight, rDark, rXmas, bNext, bBrowse, bInstall, bBack, bRetry, bClose, bChange, bX;
+    Label l1h, l1s, lLang, lTheme, l2h, l2s, l3h, status, pctLbl, errLbl;
+    RBtn rAr, rEn, rLight, rDark, bNext, bBrowse, bInstall, bBack, bRetry, bClose, bChange, bX;
     TextBox tbDir;
     RBar bar;
     Thread worker;
@@ -1019,7 +1040,7 @@ class MainForm : Form
     public MainForm(string initLang, string initTheme, string installDir)
     {
         lang = initLang == "en" ? "en" : "ar";
-        theme = initTheme == "light" ? "light" : (initTheme == "xmas" ? "xmas" : "dark");
+        theme = initTheme == "light" ? "light" : "dark";      // (old "xmas" setting from earlier installs falls back to dark)
         dir = installDir;
         pal.Light = theme == "light";
 
@@ -1031,6 +1052,12 @@ class MainForm : Form
         try { Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch { }
         try
         {
+            object[] va = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyInformationalVersionAttribute), false);
+            if (va.Length > 0) ver = ((AssemblyInformationalVersionAttribute)va[0]).InformationalVersion;
+        }
+        catch { }
+        try
+        {
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("logo.png"))
             {
                 if (s != null) { MemoryStream ms = new MemoryStream(); s.CopyTo(ms); ms.Position = 0; logo = Image.FromStream(ms); }
@@ -1040,21 +1067,21 @@ class MainForm : Form
 
         // close button (top corner)
         bX = new RBtn(pal); bX.Text = "✕"; bX.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
-        bX.SetBounds(0, 26, 32, 32); bX.OnHead = true;
+        bX.SetBounds(0, 28, 32, 32); bX.OnHead = true;
         bX.Click += delegate { Environment.Exit(1); };
         Controls.Add(bX);
 
         // page 1: language + theme
         p1 = NewPanel(); l1h = Head(p1);
-        lLang = Lbl(p1, 36, 58, 526, 24); lTheme = Lbl(p1, 36, 150, 526, 24);
-        rAr = Chip(p1, 36, 86); rEn = Chip(p1, 206, 86);
-        rLight = Chip(p1, 36, 178); rDark = Chip(p1, 206, 178); rXmas = Chip(p1, 376, 178);
-        bNext = Btn(p1, 36, 276, 526, 46, true);
+        l1s = Lbl(p1, 36, 50, 526, 24);
+        lLang = Lbl(p1, 36, 90, 526, 22); lTheme = Lbl(p1, 36, 190, 526, 22);
+        rAr = Chip(p1, 36, 116); rEn = Chip(p1, 316, 116);
+        rLight = Chip(p1, 36, 216); rDark = Chip(p1, 316, 216);
+        bNext = Btn(p1, 36, 292, 526, 48, true);
         rAr.Click += delegate { lang = "ar"; Apply(); };
         rEn.Click += delegate { lang = "en"; Apply(); };
         rLight.Click += delegate { theme = "light"; Apply(); };
         rDark.Click += delegate { theme = "dark"; Apply(); };
-        rXmas.Click += delegate { theme = "xmas"; Apply(); };
         bNext.Click += delegate { ShowPage(p2); };
 
         // page 2: folder
@@ -1062,8 +1089,8 @@ class MainForm : Form
         tbDir = new TextBox(); tbDir.Font = new Font("Segoe UI", 10.5f); tbDir.BorderStyle = BorderStyle.FixedSingle; tbDir.Text = dir;
         tbDir.SetBounds(36, 122, 408, 30); p2.Controls.Add(tbDir); place[tbDir] = new int[] { 36, 408 };
         bBrowse = Btn(p2, 454, 118, 108, 36, false);
-        bBack = Btn(p2, 36, 276, 150, 46, false);
-        bInstall = Btn(p2, 196, 276, 366, 46, true);
+        bBack = Btn(p2, 36, 292, 150, 48, false);
+        bInstall = Btn(p2, 196, 292, 366, 48, true);
         bBrowse.Click += delegate
         {
             using (FolderBrowserDialog fb = new FolderBrowserDialog())
@@ -1081,8 +1108,8 @@ class MainForm : Form
         status = Lbl(p3, 36, 78, 526, 28);
         bar = new RBar(pal); bar.SetBounds(36, 116, 526, 12); p3.Controls.Add(bar); place[bar] = new int[] { 36, 526 };
         pctLbl = Lbl(p3, 36, 136, 526, 24);
-        errLbl = Lbl(p3, 36, 176, 526, 90);
-        bRetry = Btn(p3, 36, 276, 168, 46, true); bChange = Btn(p3, 214, 276, 168, 46, false); bClose = Btn(p3, 392, 276, 168, 46, false);
+        errLbl = Lbl(p3, 36, 180, 526, 100);
+        bRetry = Btn(p3, 36, 292, 168, 48, true); bChange = Btn(p3, 214, 292, 168, 48, false); bClose = Btn(p3, 392, 292, 168, 48, false);
         bRetry.Visible = false; bClose.Visible = false; bChange.Visible = false;
         bRetry.Click += delegate { StartWork(false); };                 // same folder: continues the download where it stopped
         bClose.Click += delegate { Environment.Exit(1); };
@@ -1105,10 +1132,10 @@ class MainForm : Form
         ShowPage(p1);
     }
 
-    Panel NewPanel() { Panel p = new Panel(); p.SetBounds(1, HEAD + 1, W - 2, H - HEAD - 2); p.Visible = false; return p; }
+    Panel NewPanel() { Panel p = new Panel(); p.SetBounds(1, HEAD + 1, W - 2, H - HEAD - FOOT - 2); p.Visible = false; return p; }
     Label Head(Panel p)
     {
-        Label l = new Label(); l.AutoSize = false; l.SetBounds(36, 8, 526, 40);
+        Label l = new Label(); l.AutoSize = false; l.SetBounds(36, 6, 526, 40);
         l.Font = new Font("Segoe UI", 17f, FontStyle.Bold); p.Controls.Add(l); place[l] = new int[] { 36, 526 }; return l;
     }
     Label Lbl(Panel p, int x, int y, int w, int h)
@@ -1117,8 +1144,8 @@ class MainForm : Form
     }
     RBtn Chip(Panel p, int x, int y)
     {
-        RBtn b = new RBtn(pal); b.SetBounds(x, y, 160, 46); b.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
-        p.Controls.Add(b); place[b] = new int[] { x, 160 }; return b;
+        RBtn b = new RBtn(pal); b.SetBounds(x, y, 246, 50); b.Check = true; b.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
+        p.Controls.Add(b); place[b] = new int[] { x, 246 }; return b;
     }
     RBtn Btn(Panel p, int x, int y, int w, int h, bool primary)
     {
@@ -1137,12 +1164,12 @@ class MainForm : Form
         foreach (KeyValuePair<Control, int[]> kv in place) kv.Key.Left = rtl ? pw - kv.Value[0] - kv.Value[1] : kv.Value[0];
         bX.Left = rtl ? 18 : W - 18 - bX.Width;
         bX.RightToLeft = rt;
-        foreach (RBtn b in new RBtn[] { rAr, rEn, rLight, rDark, rXmas, bNext, bBrowse, bInstall, bBack, bRetry, bClose, bChange, bX }) b.RightToLeft = rt;
+        foreach (RBtn b in new RBtn[] { rAr, rEn, rLight, rDark, bNext, bBrowse, bInstall, bBack, bRetry, bClose, bChange, bX }) b.RightToLeft = rt;
 
         Text = Strings.Get("title", lang);
-        l1h.Text = Strings.Get("p1h", lang); lLang.Text = Strings.Get("lang", lang); lTheme.Text = Strings.Get("theme", lang);
-        rAr.Text = Strings.Get("ar", lang); rEn.Text = Strings.Get("en", lang); rLight.Text = Strings.Get("light", lang); rDark.Text = Strings.Get("dark", lang); rXmas.Text = Strings.Get("xmas", lang);
-        rAr.Primary = lang == "ar"; rEn.Primary = lang == "en"; rLight.Primary = theme == "light"; rDark.Primary = theme == "dark"; rXmas.Primary = theme == "xmas";
+        l1h.Text = Strings.Get("p1h", lang); l1s.Text = Strings.Get("p1s", lang); lLang.Text = Strings.Get("lang", lang); lTheme.Text = Strings.Get("theme", lang);
+        rAr.Text = Strings.Get("ar", lang); rEn.Text = Strings.Get("en", lang); rLight.Text = Strings.Get("light", lang); rDark.Text = Strings.Get("dark", lang);
+        rAr.Primary = lang == "ar"; rEn.Primary = lang == "en"; rLight.Primary = theme == "light"; rDark.Primary = theme == "dark";
         bNext.Text = Strings.Get("next", lang);
         l2h.Text = Strings.Get("p2h", lang); l2s.Text = Strings.Get("p2s", lang);
         bBrowse.Text = Strings.Get("browse", lang); bBack.Text = Strings.Get("back", lang); bInstall.Text = Strings.Get("install", lang);
@@ -1150,7 +1177,8 @@ class MainForm : Form
         bRetry.Text = Strings.Get("retry", lang); bClose.Text = Strings.Get("close", lang); bChange.Text = Strings.Get(failed ? "change" : "cancel", lang);
 
         foreach (Label l in new Label[] { l1h, l2h, l3h }) l.ForeColor = pal.Txt;
-        foreach (Label l in new Label[] { lLang, lTheme, l2s, pctLbl }) l.ForeColor = pal.Mut;
+        foreach (Label l in new Label[] { l1s, lLang, lTheme, l2s, pctLbl }) l.ForeColor = pal.Mut;
+        foreach (Label l in new Label[] { lLang, lTheme }) l.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
         status.ForeColor = pal.Txt; status.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
         errLbl.ForeColor = pal.Err;
         tbDir.BackColor = pal.Panel; tbDir.ForeColor = pal.Txt; tbDir.TextAlign = HorizontalAlignment.Left; tbDir.RightToLeft = RightToLeft.No;
@@ -1166,21 +1194,75 @@ class MainForm : Form
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.Clear(pal.Bg);
+        bool rtl = lang == "ar";
+
+        // header: surface + soft red glow on the logo side + red stripe on top
         using (SolidBrush b = new SolidBrush(pal.Head)) g.FillRectangle(b, 0, 0, W, HEAD);
+        GraphicsState gs = g.Save();
+        g.SetClip(new Rectangle(0, 0, W, HEAD));
+        using (GraphicsPath gp = new GraphicsPath())
+        {
+            int gx = rtl ? W - 40 : 40;
+            gp.AddEllipse(gx - 260, -150, 520, 300);
+            using (PathGradientBrush pg = new PathGradientBrush(gp))
+            {
+                pg.CenterColor = Color.FromArgb(pal.Light ? 38 : 64, pal.Ac);
+                pg.SurroundColors = new Color[] { Color.FromArgb(0, pal.Ac) };
+                g.FillPath(pg, gp);
+            }
+        }
+        g.Restore(gs);
         using (LinearGradientBrush lg = new LinearGradientBrush(new Rectangle(0, 0, W, 4), pal.AcD, pal.AcH, 0f)) g.FillRectangle(lg, 0, 0, W, 4);
         using (Pen pen = new Pen(pal.Line)) g.DrawLine(pen, 0, HEAD, W, HEAD);
-        bool rtl = lang == "ar";
-        int lx = rtl ? W - 28 - 44 : 28;
-        if (logo != null) g.DrawImage(logo, new Rectangle(lx, 24, 44, 44));
-        else using (SolidBrush b = new SolidBrush(pal.Ac)) g.FillEllipse(b, lx, 24, 44, 44);
-        int tw = 300, tx = rtl ? lx - 14 - tw : lx + 44 + 14;
-        TextFormatFlags f = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | (rtl ? (TextFormatFlags.Right | TextFormatFlags.RightToLeft) : TextFormatFlags.Left);
-        using (Font f1 = new Font("Segoe UI", 15f, FontStyle.Bold)) TextRenderer.DrawText(g, "AbsiFansHub", f1, new Rectangle(tx, 27, tw, 28), pal.Txt, f);
-        using (Font f2 = new Font("Segoe UI", 9f)) TextRenderer.DrawText(g, Strings.Get("sub", lang), f2, new Rectangle(tx, 53, tw, 18), pal.Mut, f);
+
+        // logo badge (keeps the picture's real proportions)
+        int bd = 56, lx = rtl ? W - 28 - bd : 28, ly = 20;
+        using (SolidBrush b = new SolidBrush(pal.Panel)) g.FillEllipse(b, lx, ly, bd, bd);
+        if (logo != null)
+        {
+            GraphicsState g2 = g.Save();
+            using (GraphicsPath cp = new GraphicsPath()) { cp.AddEllipse(lx + 2, ly + 2, bd - 4, bd - 4); g.SetClip(cp, CombineMode.Intersect); }
+            int ih = bd - 8, iw = Math.Max(1, ih * logo.Width / logo.Height);
+            g.DrawImage(logo, new Rectangle(lx + (bd - iw) / 2, ly + (bd - ih) / 2, iw, ih));
+            g.Restore(g2);
+        }
+        using (Pen ring = new Pen(pal.Ac, 2f)) g.DrawEllipse(ring, lx + 1, ly + 1, bd - 2, bd - 2);
+
+        // brand: ABSI (text) FANS (red) HUB (text)
+        TextFormatFlags m = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+        string[] parts = new string[] { "ABSI ", "FANS", " HUB" };
+        Color[] cols = new Color[] { pal.Txt, pal.Ac, pal.Txt };
+        int total = 0; int[] pw = new int[3];
+        using (Font f1 = new Font("Segoe UI", 16f, FontStyle.Bold))
+        {
+            for (int i = 0; i < 3; i++) { pw[i] = TextRenderer.MeasureText(g, parts[i], f1, new Size(400, 30), m).Width; total += pw[i]; }
+            int tx = rtl ? lx - 16 - total : lx + bd + 16;
+            for (int i = 0; i < 3; i++) { TextRenderer.DrawText(g, parts[i], f1, new Point(tx, 26), cols[i], m); tx += pw[i]; }
+            int sw = 330, sx = rtl ? lx - 16 - sw : lx + bd + 16;
+            TextFormatFlags f = m | (rtl ? (TextFormatFlags.Right | TextFormatFlags.RightToLeft) : TextFormatFlags.Left);
+            using (Font f2 = new Font("Segoe UI", 9f)) TextRenderer.DrawText(g, Strings.Get("sub", lang), f2, new Rectangle(sx, 57, sw, 18), pal.Mut, f);
+        }
+
+        // footer: version + step dots
+        int fy = H - FOOT;
+        using (Pen pen = new Pen(pal.Line)) g.DrawLine(pen, 0, fy, W, fy);
+        if (ver.Length > 0)
+        {
+            TextFormatFlags vf = m | (rtl ? (TextFormatFlags.Right | TextFormatFlags.RightToLeft) : TextFormatFlags.Left);
+            using (Font fv = new Font("Segoe UI", 8.5f)) TextRenderer.DrawText(g, "v" + ver, fv, new Rectangle(rtl ? W - 36 - 120 : 36, fy + 9, 120, 18), pal.Mut, vf);
+        }
+        int dx = rtl ? 36 : W - 36 - (22 + 8 + 8 + 8 + 8);
+        for (int i = 0; i < 3; i++)
+        {
+            int dw = i == step ? 22 : 8;
+            using (GraphicsPath dp = Gfx.Round(new Rectangle(dx, fy + 14, dw, 8), 4))
+            using (SolidBrush b = new SolidBrush(i == step ? pal.Ac : pal.Line2)) g.FillPath(b, dp);
+            dx += dw + 8;
+        }
         using (Pen pen = new Pen(pal.Line2)) g.DrawRectangle(pen, 0, 0, W - 1, H - 1);
     }
 
-    void ShowPage(Panel p) { p1.Visible = p == p1; p2.Visible = p == p2; p3.Visible = p == p3; }
+    void ShowPage(Panel p) { p1.Visible = p == p1; p2.Visible = p == p2; p3.Visible = p == p3; step = p == p1 ? 0 : (p == p2 ? 1 : 2); Invalidate(new Rectangle(0, H - FOOT, W, FOOT)); }
 
     void ShowPct()
     {
