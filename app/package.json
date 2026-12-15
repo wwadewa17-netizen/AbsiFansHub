@@ -4,22 +4,22 @@
   "description": "Absi Fans Hub - Video editor & community",
   "main": "main/main.js",
   "author": "Absi Fans",
-  "version": "1.1",
+  "version": "1.2",
   "releaseDate": "2026-12-15",
   "notes": {
     "ar": [
-      "الإصدار 1.1",
-      "إعادة تصميم نافذة التثبيت (السيت اب) بهوية الموقع: أحمر وأسود",
-      "اختيار اللغة (عربي/English) والمظهر (نهاري/ليلي) بتصميم احترافي مع مؤشر خطوات ورقم الإصدار",
-      "حذف مظهر الكريسماس نهائيًا",
-      "حذف نظام «إضافة بث عبسي» (تحويل رابط بث كيك إلى mp4) بالكامل"
+      "الإصدار 1.2",
+      "حركة الكاميرا للمقاطع: زوم (تقريب/ابتعاد بحركة سريعة أو بطيئة) واهتزاز يتلاشى مع تمويه حركة",
+      "ظهور من الأسود واختفاء إلى الأسود لكل مقطع",
+      "شاشة مقسومة: فيديو الكام في الشريط العلوي والمقطع الرئيسي تحته (تصميم 9:16)",
+      "قوالب جاهزة بنقرة واحدة مأخوذة من تحليل مقطع مرجعي"
     ],
     "en": [
-      "Version 1.1",
-      "Redesigned the setup window with the site identity: red and black",
-      "Language (Arabic/English) and theme (Light/Dark) picker with a professional look, step indicator and version number",
-      "Removed the Christmas theme",
-      "Removed the \"Add Absi stream\" system (Kick link to mp4) completely"
+      "Version 1.2",
+      "Camera motion for clips: zoom in/out (fast or slow easing) and a fading shake with motion blur",
+      "Fade from / to black per clip",
+      "Split screen: cam video in the top band with the main clip below (9:16 layout)",
+      "One-click presets taken from the analysis of a reference clip"
     ]
   }
 }
