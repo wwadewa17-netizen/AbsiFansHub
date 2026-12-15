@@ -4,10 +4,13 @@ const { app } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-const USER_KEYS = { uiSounds: 'boolean', autoCheck: 'boolean', zoom: 'number' };
+const USER_KEYS = { uiSounds: 'boolean', autoCheck: 'boolean', zoom: 'number', freesoundKey: 'string', jamendoKey: 'string', youtubeKey: 'string' };
 const DEFAULTS = {
   uiSounds: true,       // أصوات الواجهة
   autoCheck: true,      // فحص التحديثات تلقائياً
+  freesoundKey: '',     // مفتاح API لإيفكتات Freesound
+  jamendoKey: '',       // Client ID لأغاني Jamendo الكاملة
+  youtubeKey: '',       // مفتاح YouTube Data API (بحث)
   zoom: 1,              // مضاعف حجم الواجهة فوق التكيّف التلقائي
   // ---- بيانات داخلية (تتبّع الإصدارات) ----
   firstRunAt: 0,        // أول تشغيل على هذا الجهاز
@@ -42,7 +45,7 @@ function setUser(patch) {
   const s = get();
   for (const k of Object.keys(patch || {})) {
     if (!(k in USER_KEYS) || typeof patch[k] !== USER_KEYS[k]) continue;
-    s[k] = k === 'zoom' ? Math.min(1.6, Math.max(0.7, patch[k])) : patch[k];
+    s[k] = k === 'zoom' ? Math.min(1.6, Math.max(0.7, patch[k])) : (/Key$/.test(k) ? patch[k].trim().slice(0, 80) : patch[k]);
   }
   save();
   return s;

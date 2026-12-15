@@ -335,6 +335,19 @@ input[type=range]{direction:ltr}.volrow{direction:ltr}#resinfo{direction:ltr;uni
 .sg-ext{display:flex;gap:8px}.sg-ext .btn{flex:1;justify-content:center}
 .sg-sec{font-size:12px;color:var(--mu);font-weight:800;margin-top:2px}
 .ar .ai{overflow:hidden}.ar .ai img{width:100%;height:100%;object-fit:cover}.ar.sg{cursor:default}
+.fs-card,.yt-card{background:linear-gradient(160deg,#1c1319,#141015);border:1px solid var(--ln2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fs-card p{font-size:12.5px;line-height:1.7;color:var(--mu)}.fs-t{display:flex;align-items:center;gap:8px}.fs-t i.ic{color:var(--teal)}
+.fs-foot{font-size:11px;color:var(--mu);text-align:center}.fs-foot a{color:var(--r);cursor:pointer}
+.yt-h{display:flex;align-items:center;gap:10px}.yt-h small{display:block;color:var(--mu);font-size:12px}
+.yt-ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ff2a47,#b3112a);display:grid;place-items:center;flex:none}.yt-ic i.ic{width:18px;height:18px;color:#fff}
+.yt-res{display:flex;flex-direction:column;gap:8px;background:var(--p2);border:1px solid var(--ln);border-radius:12px;overflow:hidden;padding-bottom:10px}
+.yt-res img{width:100%;aspect-ratio:16/9;object-fit:cover}.yt-m{padding:0 10px}.yt-m b{display:block;font-size:13px;line-height:1.5}.yt-m small{color:var(--mu);font-size:12px}.yt-res .sg-ext{padding:0 10px}
+.bdg{font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;font-family:Cairo,sans-serif;margin-inline-start:4px}.bdg.ok{background:#16a34a33;color:#4ade80}.bdg.no{background:#ff2a4730;color:#ff7a8c}
+.rc{display:flex;flex-direction:column;gap:10px}.rc-h{font-size:12px;font-weight:800;color:var(--mu);margin-bottom:-4px}
+.rc-v{border-radius:14px;padding:12px;border:1px solid;display:flex;flex-direction:column;gap:8px}.rc-v ul{margin:0;padding-inline-start:18px;font-size:12.5px;line-height:1.8}
+.rc-vt{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900}.rc-vt i.ic{width:20px;height:20px}
+.rc-v.ok{background:#16a34a1c;border-color:#16a34a88;color:#86efac}.rc-v.cond{background:#2563eb1c;border-color:#3b82f688;color:#93c5fd}.rc-v.warn{background:#f59e0b1c;border-color:#f59e0b88;color:#fcd34d}.rc-v.no{background:#ff2a471c;border-color:#ff2a4788;color:#ff9aa8}
+.rc-v li{color:#e8e3e9}.rc-at{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}.rc-at small{color:var(--mu);font-weight:800}.rc-at code{direction:ltr;text-align:left;font-size:11.5px;line-height:1.6;word-break:break-word;color:#d8d2da}
 .sg-st{text-align:center;color:var(--mu);padding:22px 8px;font-size:13px;line-height:1.8}
 </style></head><body>
 <div id="app">
@@ -495,6 +508,7 @@ film:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path 
 video:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
 image:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
 audio:'<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
 music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
 type:'<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
 cut:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
@@ -922,72 +936,116 @@ h=`<div class="note">${I('info')}<span>اختر مقطعاً ثم اضغط ال�
 c.innerHTML=h;c.scrollTop=st}
 
 /* ---------- أغاني / إيفكتات / أصوات ---------- */
-const SG={cat:'songs',q:'',res:[],busy:false,err:'',pi:'',A:null};
+const SG={cat:'songs',src:'dz',rc:null,q:'',res:[],busy:false,err:'',pi:'',A:null};
+const durT=n=>n>=60?Math.floor(n/60)+':'+String(Math.round(n%60)).padStart(2,'0'):n+'s';
+const KEYS={freesoundKey:null,jamendoKey:null,youtubeKey:null};
+const hasKey=k=>KEYS[k]!==null?KEYS[k]:!!(typeof SI!='undefined'&&SI&&SI.settings&&SI.settings[k]);
+const KAPPLY={freesoundKey:'https://freesound.org/apiv2/apply',jamendoKey:'https://devportal.jamendo.com/',youtubeKey:'https://console.cloud.google.com/apis/library/youtube.googleapis.com'};
+const keyCard=(k,t,d)=>`<div class="fs-card"><div class="fs-t">${I('audio')}<b>${t}</b></div><p>${d}</p><button class="btn g sm" data-kap="${k}">1) افتح صفحة طلب المفتاح</button><div class="sk-bar sg-bar"><input id="kin" placeholder="2) الصق المفتاح هنا" spellcheck="false" style="direction:ltr"><button class="btn sm" data-ksave="${k}">حفظ</button></div></div>`;
+const JMG=[['الأكثر رواجًا',''],['بوب','pop'],['هيب هوب','hiphop'],['إلكترونيك','electronic'],['لو-فاي','lofi'],['سينمائي','cinematic'],['روك','rock'],['جاز','jazz'],['هادئ','ambient'],['كلاسيك','classical']];
+function songsMain(){if(SG.rc)return rightsHTML();const sc=`<div class="chips"><span class="chip ${SG.src=='dz'?'on':''}" data-sgs="dz">أغاني مشهورة (30ث)</span><span class="chip ${SG.src=='jm'?'on':''}" data-sgs="jm">أغاني كاملة حرّة الحقوق</span></div>`;
+if(SG.src=='jm'&&!hasKey('jamendoKey'))return sc+keyCard('jamendoKey','مكتبة أغاني كاملة (Jamendo)','مكتبة ضخمة من الأغاني الكاملة بترخيص Creative Commons. سجّل مجانًا في Jamendo وأنشئ تطبيقًا للحصول على Client ID، والصقه هنا مرة وحدة.');
+return sc+`<div class="sk-bar sg-bar">${I('search')}<input id="sgq" placeholder="ابحث عن أغنية أو فنان…" value="${esc(SG.q)}" spellcheck="false"><button class="btn sm" id="sgGo">بحث</button></div>
+${SG.src=='jm'?`<div class="chips">${JMG.map((g,i)=>`<span class="chip" data-jmg="${i}">${g[0]}</span>`).join('')}</div>`:''}
+<div class="sg-ext"><button class="btn g sm" data-sgx="yt">${I('search')}يوتيوب</button><button class="btn g sm" data-sgx="sp">${I('search')}سبوتيفاي</button></div>
+<div id="sgres" style="display:flex;flex-direction:column;gap:8px">${songResHTML()}</div>${SG.src=='jm'?`<div class="fs-foot">أغاني Jamendo بترخيص Creative Commons: اذكر اسم الفنان في وصف الفيديو، وبعضها لا يسمح بالاستخدام التجاري • <a data-kchg="jamendoKey">تغيير المفتاح</a></div>`:''}`}
 function sgStop(){if(SG.A){SG.A.pause();SG.A=null}SG.pi=''}
 function sgPlay(key,url){if(SG.pi==key){sgStop();return false}sgStop();SG.pi=key;SG.A=new Audio(url);SG.A.onended=()=>{SG.pi='';SG.A=null;if(S.tab=='songs')sgRefresh()};SG.A.play().catch(()=>{});return true}
 const sgRefresh=()=>{if(SG.cat=='songs')sgRes();else renderLP()};
 const sgRes=()=>{const e=$('sgres');if(e)e.innerHTML=songResHTML()};
 function songResHTML(){if(SG.busy)return`<div class="sg-st">جاري البحث…</div>`;if(SG.err)return`<div class="sg-st">${esc(SG.err)}</div>`;
-if(!SG.res.length)return`<div class="sg-st">اكتب اسم أغنية أو فنان واضغط بحث.<br>كل أغنية تظهر كمقطع 30 ثانية جاهز للإضافة.</div>`;
-return SG.res.map((r,i)=>`<div class="ar sg"><div class="ai">${r.cover?`<img src="${esc(r.cover)}" alt="" draggable="false">`:I('music')}</div><div class="am"><b>${esc(r.title)}</b><small>${esc(r.artist)} • ${r.dur}s</small></div><button data-sg="prev" data-i="${i}" title="استماع">${I(SG.pi=='s'+i?'pause':'play')}</button><button data-sg="add" data-i="${i}" title="إضافة إلى الخط الزمني">${I('plus')}</button></div>`).join('')}
+if(!SG.res.length)return`<div class="sg-st">اكتب اسم أغنية أو فنان، أو اختر نوعًا من الأعلى.</div>`;
+return SG.res.map((r,i)=>`<div class="ar sg"><div class="ai">${r.cover?`<img src="${esc(r.cover)}" alt="" draggable="false">`:I('music')}</div><div class="am"><b>${esc(r.title)}</b><small>${esc(r.artist)} • ${durT(r.dur)} <span class="bdg ${r.lic?'ok':'no'}">${r.lic?'حرّة':'محمية'}</span></small></div><button data-sg="prev" data-i="${i}" title="استماع">${I(SG.pi=='s'+i?'pause':'play')}</button><button data-rc="${i}" title="فحص الحقوق">${I('shield')}</button><button data-sg="add" data-i="${i}" title="أضف للمونتاج">${I('plus')}</button></div>`).join('')}
 function songsHTML(){const ch=[['songs','أغاني'],['fx','إيفكتات'],['snd','أصوات']].map(a=>`<span class="chip ${SG.cat==a[0]?'on':''}" data-sgc="${a[0]}">${a[1]}</span>`).join('');let b;
-if(SG.cat=='songs')b=`<div class="sk-bar sg-bar">${I('search')}<input id="sgq" placeholder="ابحث عن أغنية أو فنان…" value="${esc(SG.q)}" spellcheck="false"><button class="btn sm" id="sgGo">بحث</button></div>
-<div class="sg-ext"><button class="btn g sm" data-sgx="yt">${I('search')}يوتيوب</button><button class="btn g sm" data-sgx="sp">${I('search')}سبوتيفاي</button></div>
-<div id="sgres" style="display:flex;flex-direction:column;gap:8px">${songResHTML()}</div>`;
-else{const L=SFX_LIST.filter(d=>d.c==SG.cat);b=`<div class="note">${I('info')}<span>${SG.cat=='fx'?'إيفكتات جاهزة (ووش، ضربات، انفجار…).':'أصوات جاهزة (تنبيهات، تصفيق، مطر…).'} اضغط <b>+</b> لإضافتها عند المؤشر في مسار الصوت.</span></div>`+L.map(d=>`<div class="ar sg"><div class="ai">${I('audio')}</div><div class="am"><b style="direction:rtl;text-align:right">${d.n}</b><small>${d.d}s</small></div><button data-sgf="prev" data-k="${d.id}" title="استماع">${I(SG.pi=='f'+d.id?'pause':'play')}</button><button data-sgf="add" data-k="${d.id}" title="إضافة إلى الخط الزمني">${I('plus')}</button></div>`).join('')}
+if(SG.cat=='songs')b=songsMain();
+else if(SG.cat=='fx')b=fxHTML();else b=ytHTML();
 return`<div class="chips">${ch}</div>${b}`}
-async function sgSearch(){const q=SG.q.trim();if(!q)return;sgStop();SG.busy=true;SG.err='';SG.res=[];sgRes();
-try{if(!AP||!AP.songsSearch)throw 0;SG.res=await AP.songsSearch(q)||[];if(!SG.res.length)SG.err='ما لقيت نتائج، جرّب كلمات ثانية'}catch(e){SG.err='تعذّر البحث. تأكد من اتصال الإنترنت وحاول مرة ثانية'}
+async function sgSearch(tag){const q=SG.q.trim();if(!tag&&!q)return;sgStop();SG.busy=true;SG.err='';SG.res=[];SG.rc=null;sgRes();
+try{if(!AP)throw 0;let r;if(SG.src=='jm'){const x=await AP.jmSearch(q,tag||'');if(x&&x.error=='nokey'){KEYS.jamendoKey=false;SG.busy=false;return renderLP()}if(!x||x.error)throw 0;r=x.items}else r=await AP.songsSearch(q);SG.res=r||[];if(!SG.res.length)SG.err='ما لقيت نتائج، جرّب كلمات ثانية'}catch(e){SG.err='تعذّر البحث. تأكد من الإنترنت ومن صحة المفتاح'}
 SG.busy=false;sgRes()}
 function sgExt(w){const q=encodeURIComponent((SG.q||'').trim()),u=w=='yt'?'https://www.youtube.com/results?search_query='+q:'https://open.spotify.com/search/'+q;if(AP&&AP.openExternal)AP.openExternal(u);else window.open(u)}
 async function sgAddSong(i){const r=SG.res[i];if(!r||!AP||!AP.songsFetch)return;toast('جاري تحميل المقطع…');
-try{const d=await AP.songsFetch(r.preview),f=new File([d.bytes],(r.artist+' - '+r.title).replace(/[\\/:*?"<>|]+/g,'').trim()+(/mp4|m4a|aac/.test(d.type)?'.m4a':'.mp3'),{type:d.type||'audio/mpeg'}),a=await importFiles([f]);if(a[0])addTL(a[0].id,'add')}catch(e){toast('تعذّر تحميل الأغنية','er')}}
-/* إيفكتات وأصوات تتولّد داخل البرنامج (بدون ملفات خارجية) */
-const SFXR=44100,SFXC={},SFXM={};
-function sfxKit(oc){const nb=()=>{const b=oc.createBuffer(1,oc.length,SFXR),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const q=oc.createBufferSource();q.buffer=b;return q};
-const g=(t0,a,pk,t1)=>{const x=oc.createGain();x.gain.setValueAtTime(.0001,t0);x.gain.exponentialRampToValueAtTime(pk,t0+a);x.gain.exponentialRampToValueAtTime(.0001,t1);x.connect(oc.destination);return x};
-const o=(ty,f0,f1,t0,t1,pk,a=.005)=>{const q=oc.createOscillator();q.type=ty;q.frequency.setValueAtTime(f0,t0);if(f1!=f0)q.frequency.exponentialRampToValueAtTime(f1,t1);q.connect(g(t0,a,pk,t1));q.start(t0);q.stop(t1+.05)};
-const n=(t0,t1,pk,ft,f0,f1,Q=1,a=.005)=>{const q=nb(),f=oc.createBiquadFilter();f.type=ft;f.Q.value=Q;f.frequency.setValueAtTime(f0,t0);if(f1!=f0)f.frequency.exponentialRampToValueAtTime(f1,t1);q.connect(f);f.connect(g(t0,a,pk,t1));q.start(t0);q.stop(t1+.05)};return{o,n}}
-const SFX_LIST=[
-{id:'whoosh',c:'fx',n:'ووش',d:1.2,f:K=>K.n(0,1.2,.8,'bandpass',300,3000,1.2,.5)},
-{id:'swoosh',c:'fx',n:'سويش سريع',d:.6,f:K=>K.n(0,.6,.8,'bandpass',4000,400,1.5,.15)},
-{id:'boom',c:'fx',n:'بووم',d:2,f:K=>{K.o('sine',120,35,0,1.6,1,.003);K.n(0,.5,.6,'lowpass',2000,80,.7,.002)}},
-{id:'hit',c:'fx',n:'ضربة',d:.5,f:K=>{K.o('sine',200,50,0,.3,1,.002);K.n(0,.15,.7,'lowpass',5000,500,1,.001)}},
-{id:'cine',c:'fx',n:'ضربة سينمائية',d:3,f:K=>{K.o('sine',70,30,0,2.5,1,.003);K.o('sawtooth',55,40,0,2,.25,.003);K.n(0,1,.5,'lowpass',1500,100,.7,.002)}},
-{id:'riser',c:'fx',n:'صعود (رايزر)',d:3,f:K=>{K.n(0,3,.7,'bandpass',200,6000,2,2.6);K.o('sawtooth',100,1200,0,3,.15,2.6)}},
-{id:'drop',c:'fx',n:'هبوط',d:1.5,f:K=>K.o('sine',800,40,0,1.4,.9,.01)},
-{id:'glitch',c:'fx',n:'غلتش',d:.6,f:K=>{for(let i=0;i<8;i++)K.o('square',200+((i*733)%1800),150+((i*421)%1500),i*.07,i*.07+.05,.2,.002)}},
-{id:'laser',c:'fx',n:'ليزر',d:.5,f:K=>K.o('sawtooth',2500,150,0,.4,.4,.002)},
-{id:'expl',c:'fx',n:'انفجار',d:3,f:K=>{K.n(0,3,.7,'lowpass',3000,60,.7,.005);K.o('sine',90,25,0,2,.7,.003)}},
-{id:'rew',c:'fx',n:'ترجيع للخلف',d:1,f:K=>{K.o('sawtooth',2000,100,0,.9,.2,.01);K.n(0,.9,.4,'bandpass',3000,300,1,.02)}},
-{id:'spark',c:'fx',n:'لمعان',d:1.2,f:K=>{for(let i=0;i<10;i++)K.o('sine',1200*(1+i*.23),1200*(1+i*.23),i*.08,i*.08+.25,.2,.003)}},
-{id:'ding',c:'snd',n:'دينغ',d:1.5,f:K=>{K.o('sine',1318,1318,0,1.4,.6,.003);K.o('sine',2637,2637,0,.8,.2,.003)}},
-{id:'notif',c:'snd',n:'إشعار',d:.8,f:K=>{K.o('sine',880,880,0,.35,.5,.003);K.o('sine',1320,1320,.15,.7,.5,.003)}},
-{id:'coin',c:'snd',n:'عملة',d:.6,f:K=>{K.o('square',988,988,0,.08,.2,.002);K.o('square',1319,1319,.08,.6,.2,.002)}},
-{id:'err',c:'snd',n:'خطأ',d:.6,f:K=>{K.o('square',150,150,0,.25,.3,.003);K.o('square',150,150,.3,.55,.3,.003)}},
-{id:'click',c:'snd',n:'نقرة',d:.12,f:K=>{K.n(0,.03,.8,'highpass',3000,3000,1,.001);K.o('square',1500,500,0,.03,.3,.001)}},
-{id:'shut',c:'snd',n:'كاميرا تصوير',d:.4,f:K=>{K.n(0,.05,.9,'highpass',2000,2000,1,.001);K.n(.12,.2,.8,'bandpass',3000,3000,1,.001)}},
-{id:'knock',c:'snd',n:'طرق على الباب',d:1,f:K=>{for(let i=0;i<3;i++){K.o('sine',180,80,i*.25,i*.25+.15,.9,.002);K.n(i*.25,i*.25+.06,.5,'lowpass',1200,300,1,.001)}}},
-{id:'beat',c:'snd',n:'نبض القلب',d:3,f:K=>{for(let i=0;i<3;i++){K.o('sine',60,40,i,i+.2,1,.01);K.o('sine',55,35,i+.3,i+.5,.8,.01)}}},
-{id:'siren',c:'snd',n:'سارينة',d:3,f:K=>{for(let i=0;i<3;i++){K.o('square',700,1000,i,i+.5,.2,.01);K.o('square',1000,700,i+.5,i+1,.2,.01)}}},
-{id:'clap',c:'snd',n:'تصفيق',d:4,f:K=>{K.n(0,4,.3,'bandpass',2500,2500,.5,.3);for(let i=0;i<70;i++){const t=Math.random()*3.7;K.n(t,t+.05,.2,'bandpass',1500+Math.random()*2500,1500+Math.random()*2500,1,.002)}}},
-{id:'rain',c:'snd',n:'مطر',d:6,f:K=>{K.n(0,6,.5,'highpass',1500,1500,.5,.5);K.n(0,6,.25,'lowpass',500,500,.5,.5)}},
-{id:'wind',c:'snd',n:'رياح',d:5,f:K=>K.n(0,5,.6,'bandpass',300,900,2,2)},
-{id:'wave',c:'snd',n:'أمواج',d:8,f:K=>{for(let i=0;i<3;i++)K.n(i*2.6,i*2.6+2.6,.7,'lowpass',400,1500,.7,1.2)}}];
-function wavEnc(b){const d=b.getChannelData(0),n=d.length;let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));const k=pk>0?.9/pk:1,a=new ArrayBuffer(44+n*2),v=new DataView(a),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SFXR,true);v.setUint32(28,SFXR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
-for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*k))*32767,true);return a}
-async function sfxFile(id){if(SFXC[id])return SFXC[id];const d=SFX_LIST.find(q=>q.id==id),oc=new OfflineAudioContext(1,Math.ceil(d.d*SFXR),SFXR);d.f(sfxKit(oc));const buf=await oc.startRendering();return SFXC[id]=new File([wavEnc(buf)],d.n+'.wav',{type:'audio/wav'})}
-async function sfxAdd(id){try{let mid=SFXM[id];if(!mid||!media(mid)){const a=await importFiles([await sfxFile(id)]);if(!a[0])return;mid=SFXM[id]=a[0].id}addTL(mid,'add')}catch(e){toast('تعذّر إضافة الصوت','er')}}
+try{const d=await AP.songsFetch(r.preview),f=new File([d.bytes],(r.artist+' - '+r.title).replace(/[\\/:*?"<>|]+/g,'').trim()+(/mp4|m4a|aac/.test(d.type)?'.m4a':'.mp3'),{type:d.type||'audio/mpeg'}),a=await importFiles([f]);if(a[0]){addTL(a[0].id,'add');toast('تمت إضافة الأغنية للمونتاج عند المؤشر','ok')}}catch(e){toast('تعذّر تحميل الأغنية. جرّب مرة ثانية','er')}}
+
+/* ---------- فحص الحقوق ---------- */
+const PLAT={tiktok:'تيك توك',youtube:'يوتيوب',instagram:'إنستغرام',facebook:'فيسبوك',snapchat:'سناب شات'};
+function licInfo(u){u=String(u||'');if(/publicdomain\/zero/.test(u))return{t:'CC0',by:0,nc:0,nd:0,sa:0,url:u};const m=u.match(/licenses\/([a-z-]+)\/([\d.]+)/);if(!m)return null;const q=m[1].split('-');return{t:'CC '+m[1].toUpperCase()+' '+m[2],by:q.includes('by'),nc:q.includes('nc'),nd:q.includes('nd'),sa:q.includes('sa'),url:u}}
+function rightsCheck(r,plat,acct){const pn=PLAT[plat],biz=acct=='biz',L=licInfo(r.lic),pts=[],rank={ok:0,cond:1,warn:2,no:3};let lv='ok';const up=a=>{if(rank[a]>rank[lv])lv=a};
+if(!L){pts.push('الأغنية تسجيل تجاري محمي بحقوق النشر، ولا يوجد ترخيص يسمح بإعادة استخدامها في فيديوهاتك خارج مكتبة المنصة نفسها.');
+ if(r.src=='dz'||r.src=='it')pts.push('اللي تحصل عليه هنا معاينة 30 ثانية للاستماع فقط، وغير مرخّصة للنشر.');
+ if(plat=='youtube'){pts.push(biz?'قناة ربحية: ستظهر مطالبة حقوق (Content ID) على الأغلب، وقد يُحجب الفيديو أو تذهب أرباحه لصاحب الحق.':'قد تصلك مطالبة حقوق (Content ID): كتم الصوت أو حظر الفيديو أو تحويل الأرباح لصاحب الحق.');up(biz?'no':'warn')}
+ else{pts.push(biz?`حسابات الأعمال على ${pn} لا يُسمح لها بالموسيقى التجارية، وتقتصر على مكتبة الموسيقى الخالية من الحقوق التابعة للمنصة.`:`الأفضل على ${pn} اختيار الموسيقى من مكتبة المنصة داخل التطبيق. رفع فيديو فيه أغنية تجارية جاهزة قد يؤدي لكتم صوته أو حذفه.`);up(biz?'no':'warn')}
+ pts.push('البديل الآمن: أغاني «حرّة الحقوق» (مصدر Jamendo) أو موسيقى مكتبة المنصة.');
+ return{lv,ttl:lv=='no'?'غير مسموح':'غير مضمون: خطر كتم أو حذف',pts,attr:''}}
+pts.push('الترخيص: '+L.t+(L.url?'':''));
+if(L.nd){pts.push('ND: ممنوع التعديل، ودمج الموسيقى مع الفيديو يُعدّ تعديلًا حسب نص الترخيص.');up('no')}
+if(L.nc){if(biz){pts.push(`NC: الترخيص يمنع الاستخدام التجاري، وحسابك على ${pn} تجاري أو ربحي.`);up('no')}else{pts.push(`NC: مسموح لحساب شخصي غير ربحي. لا تفعّل التربح أو الإعلانات على الفيديو${plat=='youtube'?' (يوتيوب)':''}.`);up('cond')}}
+if(L.by){pts.push('BY: لازم تذكر اسم الفنان والترخيص في وصف الفيديو (انسخ النص أدناه).');up('cond')}
+if(L.sa){pts.push('SA: أي عمل مبني عليه يُنشر بنفس الترخيص، وراجع صياغة الترخيص قبل التربح.');up('cond')}
+if(biz&&!L.nc&&!L.nd)pts.push('للاستخدام التجاري تأكد أيضًا من صفحة الأغنية في Jamendo.');
+if(lv=='ok')pts.push('بدون قيود: الاستخدام مسموح على '+pn+' بدون ذكر.');
+const attr=L.by?`Music: "${r.title}" by ${r.artist} — ${L.t} — ${L.url}`:'';
+return{lv,ttl:{ok:'مسموح',cond:'مسموح بشروط',warn:'خطر',no:'غير مسموح'}[lv],pts,attr}}
+function rightsHTML(){const r=SG.res[SG.rc.i];if(!r){SG.rc=null;return songsMain()}const{plat,acct}=SG.rc,R=rightsCheck(r,plat,acct);
+return`<div class="rc"><button class="btn g sm" data-rcb="back">رجوع للنتائج</button>
+<div class="ar sg"><div class="ai">${r.cover?`<img src="${esc(r.cover)}" alt="" draggable="false">`:I('music')}</div><div class="am"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small></div></div>
+<div class="rc-h">اختر المنصة</div><div class="chips">${Object.keys(PLAT).map(k=>`<span class="chip ${plat==k?'on':''}" data-rcp="${k}">${PLAT[k]}</span>`).join('')}</div>
+<div class="rc-h">نوع الحساب</div><div class="chips"><span class="chip ${acct=='per'?'on':''}" data-rca="per">شخصي</span><span class="chip ${acct=='biz'?'on':''}" data-rca="biz">تجاري أو ربحي</span></div>
+<div class="rc-v ${R.lv}"><div class="rc-vt">${I(R.lv=='ok'||R.lv=='cond'?'check':'alert')}${R.ttl}</div><ul>${R.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+${R.attr?`<div class="rc-at"><small>نص الإشارة للفنان</small><code>${esc(R.attr)}</code><button class="btn g sm" data-rcb="copy">${I('copy')}نسخ</button></div>`:''}
+<div class="fs-foot">إرشاد عام مبني على سياسات المنصات المعروفة وقد تتغير. ليس استشارة قانونية، وراجع شروط المنصة قبل النشر.</div>
+<button class="btn lg" data-sg="add" data-i="${SG.rc.i}">${I('plus')}أضف للمونتاج</button></div>`}
+/* ---------- إيفكتات من Freesound (API) ---------- */
+const FS={q:'',res:[],busy:false,err:'',key:null,quick:[['ووش','whoosh'],['ضربة','impact hit'],['انفجار','explosion'],['ليزر','laser'],['إشعار','notification'],['تصفيق','applause'],['كاميرا','camera shutter'],['ضحك','laugh'],['رعب','horror'],['كرتون','cartoon'],['مطر','rain'],['نقرة','click']]};
+function fxHTML(){if(!hasKey('freesoundKey'))return keyCard('freesoundKey','إيفكتات حقيقية من Freesound','مكتبة ضخمة من الإيفكتات المجانية. سجّل في Freesound مجانًا واطلب مفتاح API، والصقه هنا مرة وحدة.');
+return`<div class="sk-bar sg-bar">${I('search')}<input id="fsq" placeholder="ابحث عن إيفكت… (بالإنجليزي أدق، مثل whoosh)" value="${esc(FS.q)}" spellcheck="false" style="direction:ltr"><button class="btn sm" id="fsGo">بحث</button></div>
+<div class="chips">${FS.quick.map((c,i)=>`<span class="chip" data-fsq="${i}">${c[0]}</span>`).join('')}</div>
+<div id="fsres" style="display:flex;flex-direction:column;gap:8px">${fxResHTML()}</div>
+<div class="fs-foot">الإيفكتات من Freesound بترخيص CC0 (حرّة الاستخدام) • <a data-kchg="freesoundKey">تغيير المفتاح</a></div>`}
+function fxResHTML(){if(FS.busy)return`<div class="sg-st">جاري البحث…</div>`;if(FS.err)return`<div class="sg-st">${esc(FS.err)}</div>`;if(!FS.res.length)return`<div class="sg-st">اختر نوع إيفكت من الأعلى أو اكتب كلمة للبحث.</div>`;
+return FS.res.map((r,i)=>`<div class="ar sg"><div class="ai">${I('audio')}</div><div class="am"><b>${esc(r.name)}</b><small>${esc(r.user)} • ${r.dur}s</small></div><button data-fs="prev" data-i="${i}" title="استماع">${I(SG.pi=='f'+i?'pause':'play')}</button><button data-fs="add" data-i="${i}" title="إضافة إلى الخط الزمني">${I('plus')}</button></div>`).join('')}
+const fsRes=()=>{const e=$('fsres');if(e)e.innerHTML=fxResHTML()};
+async function fsSearch(q){q=(q||'').trim();if(!q)return;FS.q=q;sgStop();FS.busy=true;FS.err='';FS.res=[];renderLP();
+try{const r=await AP.fxSearch(q);if(r&&r.error=='nokey'){KEYS.freesoundKey=false;FS.busy=false;return renderLP()}if(r&&r.error)throw 0;FS.res=r.items||[];if(!FS.res.length)FS.err='ما لقيت إيفكتات، جرّب كلمة ثانية'}catch(e){FS.err='تعذّر البحث. تأكد من الإنترنت ومن صحة المفتاح'}
+FS.busy=false;renderLP()}
+async function fsAdd(i){const r=FS.res[i];if(!r)return;toast('جاري تحميل الإيفكت…');
+try{const d=await AP.songsFetch(r.preview),f=new File([d.bytes],r.name.replace(/[\\/:*?"<>|]+/g,'').trim().slice(0,60)+'.mp3',{type:'audio/mpeg'}),a=await importFiles([f]);if(a[0])addTL(a[0].id,'add')}catch(e){toast('تعذّر تحميل الإيفكت','er')}}
+/* ---------- أصوات: رابط / اسم مقطع يوتيوب ---------- */
+const YT={q:'',info:null,res:[],busy:false,err:''};
+function ytHTML(){const i=YT.info;return`<div class="yt-card"><div class="yt-h"><span class="yt-ic">${I('play')}</span><div><b>مقطع من يوتيوب</b><small>الصق رابط المقطع أو اكتب اسمه</small></div></div>
+<div class="sk-bar sg-bar"><input id="ytq" placeholder="https://youtu.be/… أو اسم المقطع" value="${esc(YT.q)}" spellcheck="false"><button class="btn sm" id="ytGo">${YT.busy?'…':'بحث'}</button></div>
+${YT.err?`<div class="sg-st" style="padding:8px">${esc(YT.err)}</div>`:''}
+${YT.res.map(r=>`<div class="ar sg"><div class="ai"><img src="${esc(r.thumb)}" alt="" draggable="false"></div><div class="am"><b>${esc(r.title)}</b><small>${esc(r.author)}</small></div><button data-ytv="${r.id}" title="فتح في يوتيوب">${I('play')}</button></div>`).join('')}
+${i?`<div class="yt-res"><img src="${esc(i.thumb)}" alt="" draggable="false"><div class="yt-m"><b>${esc(i.title)}</b><small>${esc(i.author)}</small></div><div class="sg-ext"><button class="btn g sm" data-ytx="open">فتح في يوتيوب</button></div></div>`:''}</div>
+<div class="note">${I('info')}<span>يوتيوب ما يسمح باستخراج صوت فيديوهاته، فإضافة الصوت مباشرة للمحرر مش متاحة. إذا عندك ملف الصوت (من مصدر مسموح لك)، استورده من هنا وبينضاف للخط الزمني.</span></div>
+<button class="btn lg" id="ytImp">${I('upload')}استيراد ملف صوت</button>${hasKey('youtubeKey')?'':keyCard('youtubeKey','ربط YouTube API (اختياري)','عشان تظهر نتائج البحث بالاسم داخل البرنامج. أنشئ مفتاح YouTube Data API v3 من Google Cloud والصقه هنا.')}`}
+async function ytLook(){const q=(YT.q||'').trim();if(!q)return;YT.err='';YT.info=null;YT.res=[];
+if(/(youtu\.be\/|youtube\.com\/)/i.test(q)){YT.busy=true;renderLP();try{const r=await AP.ytInfo(q);if(!r)throw 0;YT.info=r}catch(e){YT.err='تعذّر قراءة الرابط، تأكد إنه رابط يوتيوب صحيح'}YT.busy=false;return renderLP()}
+if(!hasKey('youtubeKey')){if(AP&&AP.openExternal)AP.openExternal('https://www.youtube.com/results?search_query='+encodeURIComponent(q));YT.err='فتحت لك نتائج البحث بالمتصفح. انسخ رابط المقطع والصقه هنا، أو اربط YouTube API لتظهر النتائج هنا';return renderLP()}
+YT.busy=true;renderLP();try{const r=await AP.ytSearch(q);if(!r||r.error)throw 0;YT.res=r.items;if(!YT.res.length)YT.err='ما لقيت نتائج'}catch(e){YT.err='تعذّر البحث. تأكد من المفتاح (قد يكون الحد اليومي خلص)'}YT.busy=false;renderLP()}
 $('lpc').addEventListener('click',async e=>{if(S.tab!='songs')return;const t=e.target;let b;
 if(b=t.closest('[data-sgc]')){sgStop();SG.cat=b.dataset.sgc;return renderLP()}
 if(t.closest('#sgGo'))return sgSearch();
 if(b=t.closest('[data-sgx]'))return sgExt(b.dataset.sgx);
 if(b=t.closest('[data-sg]')){const i=+b.dataset.i;if(b.dataset.sg=='prev'){const r=SG.res[i];if(r){sgPlay('s'+i,r.preview);sgRes()}}else sgAddSong(i);return}
-if(b=t.closest('[data-sgf]')){const k=b.dataset.k;if(b.dataset.sgf=='add')return sfxAdd(k);
-  if(SG.pi=='f'+k){sgStop();return renderLP()}const f=await sfxFile(k);sgPlay('f'+k,URL.createObjectURL(f));renderLP()}});
-$('lpc').addEventListener('input',e=>{if(e.target.id=='sgq')SG.q=e.target.value});
-$('lpc').addEventListener('keydown',e=>{if(e.target.id=='sgq'&&e.key=='Enter'){e.preventDefault();SG.q=e.target.value;sgSearch()}});
+if(b=t.closest('[data-fs]')){const i=+b.dataset.i;if(b.dataset.fs=='prev'){const r=FS.res[i];if(r){sgPlay('f'+i,r.preview);fsRes()}}else fsAdd(i);return}
+if(b=t.closest('[data-fsq]'))return fsSearch(FS.quick[+b.dataset.fsq][1]);
+if(t.closest('#fsGo'))return fsSearch($('fsq').value);
+if(b=t.closest('[data-rc]')){sgStop();SG.rc={i:+b.dataset.rc,plat:'tiktok',acct:'per'};return renderLP()}
+if(b=t.closest('[data-rcp]')){SG.rc.plat=b.dataset.rcp;return renderLP()}
+if(b=t.closest('[data-rca]')){SG.rc.acct=b.dataset.rca;return renderLP()}
+if(b=t.closest('[data-rcb]')){if(b.dataset.rcb=='back'){SG.rc=null;return renderLP()}const c=t.closest('.rc').querySelector('code');if(c){try{await navigator.clipboard.writeText(c.textContent);toast('تم نسخ نص الإشارة','ok')}catch(e){toast('تعذّر النسخ','er')}}return}
+if(b=t.closest('[data-kap]')){AP&&AP.openExternal(KAPPLY[b.dataset.kap]);return}
+if(b=t.closest('[data-kchg]')){KEYS[b.dataset.kchg]=false;return renderLP()}
+if(b=t.closest('[data-ksave]')){const k=b.dataset.ksave,v=($('kin').value||'').trim();if(v.length<8)return toast('المفتاح غير صحيح','er');if(AP){const st=await AP.setSettings({[k]:v});if(typeof SI!='undefined'&&SI)SI.settings=st}KEYS[k]=true;toast('تم حفظ المفتاح','ok');return renderLP()}
+if(b=t.closest('[data-sgs]')){sgStop();SG.rc=null;SG.src=b.dataset.sgs;SG.res=[];SG.err='';return renderLP()}
+if(b=t.closest('[data-jmg]')){const g=JMG[+b.dataset.jmg];SG.q='';return sgSearch(g[1]||'popular')}
+if(b=t.closest('[data-ytv]')){AP&&AP.openExternal('https://www.youtube.com/watch?v='+b.dataset.ytv);return}
+if(t.closest('#ytGo'))return ytLook();
+if(b=t.closest('[data-ytx]')){if(YT.info&&AP)AP.openExternal(YT.info.url);return}
+if(t.closest('#ytImp'))return $('fia').click()});
+$('lpc').addEventListener('input',e=>{if(e.target.id=='sgq')SG.q=e.target.value;if(e.target.id=='ytq')YT.q=e.target.value;if(e.target.id=='fsq')FS.q=e.target.value});
+$('lpc').addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=e.target.id;if(i=='sgq'){e.preventDefault();SG.q=e.target.value;sgSearch()}else if(i=='ytq'){e.preventDefault();YT.q=e.target.value;ytLook()}else if(i=='fsq'){e.preventDefault();fsSearch(e.target.value)}});
 
 $('lt').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;if(typeof sgStop=='function')sgStop();renderLP()});
 $('lpc').addEventListener('click',e=>{const t=e.target;let b;

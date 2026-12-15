@@ -4,20 +4,22 @@
   "description": "Absi Fans Hub - Video editor & community",
   "main": "main/main.js",
   "author": "Absi Fans",
-  "version": "1.3",
+  "version": "1.4",
   "releaseDate": "2026-12-15",
   "notes": {
     "ar": [
-      "الإصدار 1.3",
-      "حذف نظام اهتزاز الكاميرا ونظام الشاشة المقسومة (مقطعين فوق بعض) نهائيًا",
-      "تبويب جديد «أغاني» بجانب الفلاتر: بحث عن أغنية (معاينة 30 ثانية)، وأزرار بحث في يوتيوب وسبوتيفاي",
-      "إيفكتات وأصوات جاهزة (ووش، ضربات، انفجار، تصفيق، مطر…) تنضاف للمسار بنقرة"
+      "الإصدار 1.4",
+      "نظام أغاني كامل: أغاني كاملة من Jamendo (بحث وأنواع وإضافة للمسار)، ومشهورة بمعاينة 30 ثانية",
+      "إيفكتات حقيقية من Freesound عبر API (CC0)",
+      "قسم أصوات: رابط/اسم مقطع يوتيوب مع بحث داخل البرنامج عبر YouTube Data API، واستيراد ملف صوت",
+      "فحص الحقوق لكل أغنية: اختر المنصة (تيك توك، يوتيوب، إنستغرام…) ونوع الحساب لتعرف إذا مسموحة أو لا، مع نص الإشارة للفنان"
     ],
     "en": [
-      "Version 1.3",
-      "Removed the camera shake system and the split-screen (two clips stacked) system",
-      "New \"Songs\" tab next to Filters: song search (30s previews) plus YouTube / Spotify search buttons",
-      "Built-in sound effects and sounds (whoosh, hits, explosion, applause, rain…) added to the timeline in one click"
+      "Version 1.4",
+      "Full songs system: full-length songs from Jamendo (search, genres, add to timeline) plus popular 30s previews",
+      "Real effects from Freesound through its API (CC0)",
+      "Sounds section: YouTube link/name with in-app search via YouTube Data API, plus audio file import",
+      "Rights check per song: pick a platform (TikTok, YouTube, Instagram…) and account type to see if it is allowed, with an artist credit text"
     ]
   }
 }
